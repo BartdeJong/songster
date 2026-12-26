@@ -1,0 +1,164 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { fits, Game } from '../server/game.js';
+import { loadSongs, parseSongs } from '../server/songs.js';
+
+const songs = Array.from({ length: 40 }, (_, i) => ({ id: `s${i}`, year: 1970 + i, artist: `Artist ${i}`, title: `Song ${i}`, group: i % 2 ? 'dutch' : 'international' }));
+const right = (game, p) => [...Array(p.timeline.length + 1).keys()].find((gap) => fits(p.timeline, gap, game.state.current.year));
+const wrong = (game, p) => [...Array(p.timeline.length + 1).keys()].find((gap) => !fits(p.timeline, gap, game.state.current.year));
+
+function setup(names, settings = {}) {
+  const game = new Game({ songs });
+  const players = names.map((n) => game.addPlayer(n));
+  game.configure(settings);
+  game.start();
+  return { game, players };
+}
+
+test('the real song list is valid and has a large Dutch section', () => {
+  const list = loadSongs(fileURLToPath(new URL('../songs.txt', import.meta.url)));
+  assert.ok(list.length > 350);
+  assert.ok(list.filter((s) => s.group === 'dutch').length >= 75);
+  assert.throws(() => parseSongs('Artist | 1999 | Title'), /line 1/);
+});
+
+test('equal years fit on either side', () => {
+  const line = [{ year: 1980 }, { year: 1990 }];
+  assert.deepEqual([0, 1, 2].map((g) => fits(line, g, 1980)), [true, true, false]);
+  assert.deepEqual([0, 1, 2].map((g) => fits(line, g, 1985)), [false, true, false]);
+});
+
+test('a right answer earns the card, a wrong one does not, and turns rotate', () => {
+  const { game } = setup(['A', 'B']);
+  const first = game.player(game.state.turnId);
+  game.beginRound();
+  game.place(first, { round: 1, gap: right(game, first), lock: true });
+  assert.equal(game.state.phase, 'reveal');
+  assert.equal(first.result, 'correct');
+  assert.equal(first.timeline.length, 2);
+  game.next();
+  const second = game.player(game.state.turnId);
+  assert.notEqual(second.id, first.id);
+  game.beginRound();
+  game.place(second, { round: 2, gap: wrong(game, second), lock: true });
+  assert.equal(second.result, 'wrong');
+  assert.equal(second.timeline.length, 1);
+});
+
+test('all at once: reveals when everyone has locked in', () => {
+  const { game, players: [a, b] } = setup(['A', 'B'], { mode: 'everyone' });
+  game.beginRound();
+  game.place(a, { round: 1, gap: right(game, a), lock: true });
+  assert.equal(game.state.phase, 'listening');
+  game.place(b, { round: 1, gap: wrong(game, b), lock: true });
+  assert.equal(game.state.phase, 'reveal');
+  assert.deepEqual([a.result, b.result], ['correct', 'wrong']);
+});
+
+test('a late answer never counts for another song', () => {
+  const { game } = setup(['A']);
+  game.beginRound();
+  const player = game.state.players[0];
+  assert.throws(() => game.place(player, { round: 0, gap: 0, lock: true }), /already over/);
+  assert.equal(player.gap, null);
+});
+
+test('an unlocked choice still counts when the host reveals', () => {
+  const { game, players: [a] } = setup(['A', 'B'], { mode: 'everyone' });
+  game.beginRound();
+  game.place(a, { round: 1, gap: right(game, a), lock: false });
+  game.reveal();
+  assert.deepEqual(game.state.players.map((p) => p.result), ['correct', 'missed']);
+});
+
+test('reaching the target finishes the game', () => {
+  const { game, players: [a] } = setup(['A'], { target: 3 });
+  for (let round = 1; round <= 2; round++) {
+    game.beginRound();
+    game.place(a, { round, gap: right(game, a), lock: true });
+    game.next();
+  }
+  assert.equal(game.state.phase, 'finished');
+  assert.deepEqual(game.state.winners, [a.id]);
+});
+
+test('removing players mid-game keeps the turn order intact', () => {
+  const { game } = setup(['A', 'B', 'C']);
+  const ids = game.state.players.map((p) => p.id);
+  const after = (id, n = 1) => ids[(ids.indexOf(id) + n) % 3];
+  const active = game.state.turnId;
+  game.beginRound();
+  game.reveal();
+  game.removePlayer(active);
+  game.next();
+  assert.equal(game.state.turnId, after(active));
+  game.beginRound();
+  game.removePlayer(game.state.turnId);
+  assert.equal(game.state.phase, 'ready');
+  assert.equal(game.state.turnId, after(active, 2));
+  game.removePlayer(game.state.turnId);
+  assert.equal(game.state.phase, 'lobby');
+});
+
+test('song selection is respected, and no song comes back in the same lobby', () => {
+  const { game, players: [a] } = setup(['A'], { songSet: 'dutch' });
+  const seen = new Set([a.timeline[0].id]);
+  const play = (times) => {
+    for (let i = 0; i < times; i++) {
+      game.beginRound();
+      const { id, group } = game.state.current;
+      assert.equal(group, 'dutch');
+      assert.ok(!seen.has(id));
+      seen.add(id);
+      game.skipSong();
+    }
+  };
+  play(9);
+  game.toLobby();
+  game.start(); // a next game in the same lobby
+  assert.ok(!seen.has(a.timeline[0].id));
+  seen.add(a.timeline[0].id);
+  play(9);
+  assert.equal(seen.size, 20);
+  game.beginRound();
+  assert.equal(game.state.phase, 'finished');
+  assert.throws(() => game.start(), /already|played in this lobby/);
+  game.forgetPlayed();
+  game.start();
+  assert.equal(game.state.phase, 'ready');
+});
+
+test('a new group starts with all songs again', () => {
+  const { game, players: [a] } = setup(['A']);
+  assert.equal(game.state.played.length, 1);
+  game.removePlayer(a.id);
+  assert.equal(game.state.played.length, 0);
+});
+
+test('a game saved by an older version still loads', () => {
+  const { game } = setup(['A']);
+  const saved = structuredClone(game.state);
+  for (const key of ['played', 'bets', 'passed', 'named', 'maxPlay', 'useCoins']) delete saved[key];
+  delete saved.players[0].coins;
+  const again = new Game({ songs, saved });
+  again.beginRound();
+  assert.equal(again.hostView(() => true).maxPlay, 0);
+  assert.equal(again.state.players[0].coins, 2);
+});
+
+test('several artists are shown together', () => {
+  const [duo, trio] = parseSongs('1981 | Queen; David Bowie | Under Pressure\n2019 | A; B; C | D');
+  assert.deepEqual([duo.artist, duo.artists, trio.artist], ['Queen & David Bowie', ['Queen', 'David Bowie'], 'A, B & C']);
+});
+
+test('nobody sees the answer before the reveal', () => {
+  const { game, players: [a] } = setup(['A']);
+  game.beginRound();
+  const { title, id } = game.state.current;
+  for (const view of [game.hostView(() => true), game.playerView(a, () => true)]) {
+    assert.equal(view.song, null);
+    assert.ok(!JSON.stringify(view).includes(`"${title}"`) && !JSON.stringify(view).includes(id + '"'));
+    assert.ok(!JSON.stringify(view).includes(a.token));
+  }
+});

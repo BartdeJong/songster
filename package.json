@@ -1,0 +1,24 @@
+{
+  "name": "songster",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A private music timeline party game for an iPad or only phones",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "demo": "node server/index.js --demo",
+    "build": "node web/build.js",
+    "web": "node web/build.js --serve",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.5",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

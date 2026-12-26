@@ -1,0 +1,31 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "songster-demo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server/index.js",
+        "--demo"
+      ],
+      "port": 4581
+    },
+    {
+      "name": "songster",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server/index.js"
+      ],
+      "port": 4580
+    },
+    {
+      "name": "songster-web",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "web/build.js",
+        "--serve"
+      ],
+      "port": 4582
+    }
+  ]
+}
