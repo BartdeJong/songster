@@ -72,15 +72,18 @@ test('an unlocked choice still counts when the host reveals', () => {
   assert.deepEqual(game.state.players.map((p) => p.result), ['correct', 'missed']);
 });
 
-test('reaching the target finishes the game', () => {
+test('reaching the target finishes the game at once', () => {
   const { game, players: [a] } = setup(['A'], { target: 3 });
   for (let round = 1; round <= 2; round++) {
     game.beginRound();
     game.place(a, { round, gap: right(game, a), lock: true });
-    game.next();
+    if (round < 2) game.next();
   }
   assert.equal(game.state.phase, 'finished');
   assert.deepEqual(game.state.winners, [a.id]);
+  assert.equal(game.playerView(a, () => true).song.title, game.state.current.title);
+  const saved = { ...structuredClone(game.state), phase: 'reveal' }; // how older versions waited for Next
+  assert.equal(new Game({ songs, saved }).state.phase, 'finished');
 });
 
 test('removing players mid-game keeps the turn order intact', () => {
@@ -139,12 +142,15 @@ test('a new group starts with all songs again', () => {
 test('a game saved by an older version still loads', () => {
   const { game } = setup(['A']);
   const saved = structuredClone(game.state);
-  for (const key of ['played', 'bets', 'passed', 'named', 'maxPlay', 'useCoins']) delete saved[key];
-  delete saved.players[0].coins;
+  for (const key of ['played', 'maxPlay']) delete saved[key];
   const again = new Game({ songs, saved });
   again.beginRound();
   assert.equal(again.hostView(() => true).maxPlay, 0);
-  assert.equal(again.state.players[0].coins, 2);
+
+  // Older versions had coins, with which others could challenge an answer before the reveal.
+  again.place(again.state.players[0], { round: 1, gap: right(again, again.state.players[0]), lock: false });
+  const challenged = new Game({ songs, saved: { ...structuredClone(again.state), phase: 'challenge', useCoins: true, bets: [] } });
+  assert.deepEqual([challenged.state.phase, challenged.state.players[0].result], ['reveal', 'correct']);
 });
 
 test('several artists are shown together', () => {

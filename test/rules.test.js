@@ -40,7 +40,7 @@ test('2000 random games with joins, removals, skips and late answers keep every 
     let lastRound = 0;
     for (let step = 0; step < 150 && !['finished', 'lobby'].includes(s.phase); step++) {
       const before = new Map(s.players.map((p) => [p.id, p.timeline.length]));
-      const { phase, turnId, winners } = s;
+      const { phase, turnId } = s;
       const p = s.players[roll(s.players.length)];
       const pick = roll(20);
       if (pick === 0) attempt(() => game.addPlayer(`N${names++}`));
@@ -59,7 +59,7 @@ test('2000 random games with joins, removals, skips and late answers keep every 
         assert.ok(sorted(q.timeline), `${where}: timeline out of order`);
         assert.equal(new Set(q.timeline.map((c) => c.id)).size, q.timeline.length, `${where}: same card twice`);
         const gained = q.timeline.length - (before.get(q.id) ?? 1);
-        assert.ok(gained === 0 || (gained === 1 && s.phase === 'reveal' && q.result === 'correct'), `${where}: card gained without a right answer`);
+        assert.ok(gained === 0 || (gained === 1 && ['reveal', 'finished'].includes(s.phase) && q.result === 'correct'), `${where}: card gained without a right answer`);
         if (s.mode === 'turns' && gained) assert.equal(q.id, turnId, `${where}: card gained out of turn`);
       }
       assert.ok(!s.deck.some((c) => cards.has(c.id)), `${where}: a card in play is still in the deck`);
@@ -68,8 +68,8 @@ test('2000 random games with joins, removals, skips and late answers keep every 
       lastRound = s.round;
       if (s.phase === 'finished') {
         finished++;
-        assert.ok(winners.length && winners.every((id) => game.player(id).timeline.length >= s.target), `${where}: finished without a winner`);
-      } else if (s.phase !== 'reveal') {
+        assert.ok(s.winners.length && s.winners.every((id) => game.player(id).timeline.length >= s.target), `${where}: finished without a winner`);
+      } else {
         assert.ok(s.players.every((q) => q.timeline.length < s.target), `${where}: someone reached the target but play went on`);
       }
     }
@@ -103,7 +103,7 @@ test('all at once: everyone who reaches the target in the same round wins', () =
     game.place(players[0], { round, gap: right(game, players[0]), lock: true });
     game.place(players[1], { round, gap: right(game, players[1]), lock: true });
     game.reveal();
-    game.next();
+    if (round < 2) game.next();
   }
   assert.equal(game.state.phase, 'finished');
   assert.deepEqual(game.state.winners, [players[0].id, players[1].id]);

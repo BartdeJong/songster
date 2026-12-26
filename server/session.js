@@ -150,6 +150,13 @@ export function createSession({ songs, store, music, pingMs = 8000, awayMs = 25_
     }
   }
 
+  /** Everybody has this button, so only the first tap counts. */
+  function next({ round }) {
+    if (round !== undefined && (round !== game.state.round || game.state.phase !== 'reveal')) return;
+    game.next();
+    return playNextSong();
+  }
+
   /** Looks up the next song during the reveal, so it starts without a delay. */
   async function preload() {
     if (!music.status().connected || !game.hasSongs()) return;
@@ -178,9 +185,8 @@ export function createSession({ songs, store, music, pingMs = 8000, awayMs = 25_
       quietly(preload());
     },
     play: playNextSong,
-    reveal: () => { game.reveal(); quietly(preload()); },
-    next: () => { game.next(); if (game.state.phase !== 'finished') return playNextSong(); },
-    named: () => game.toggleNamed(),
+    reveal: () => { game.reveal(); preloadOnReveal(); },
+    next,
     forgetPlayed: () => game.forgetPlayed(),
     skipSong: () => { game.skipSong(); quietly(pauseMusic()); },
     skipTurn: () => { game.skipTurn(); quietly(pauseMusic()); },
@@ -189,7 +195,7 @@ export function createSession({ songs, store, music, pingMs = 8000, awayMs = 25_
       const before = game.state.phase;
       game.removePlayer(id);
       closeStreams(id);
-      const inRound = (phase) => ['listening', 'challenge', 'reveal'].includes(phase);
+      const inRound = (phase) => ['listening', 'reveal'].includes(phase);
       if (inRound(before) && !inRound(game.state.phase)) quietly(pauseMusic());
     },
     pause: pauseMusic,
@@ -215,13 +221,7 @@ export function createSession({ songs, store, music, pingMs = 8000, awayMs = 25_
   const playerActions = {
     seen: () => {},
     place: (player, body) => { game.place(player, body); preloadOnReveal(); },
-    challenge: (player, body) => { game.challenge(player, body); preloadOnReveal(); },
-    pass: (player, body) => { game.pass(player, body); preloadOnReveal(); },
-    swap: (player) => { game.swapSong(player); return playNextSong(); },
-    buy: (player) => {
-      const { year, artist, title } = game.buyCard(player);
-      return { card: { year, artist, title } };
-    },
+    next: (player, body) => next(body),
     play: (player) => {
       if (game.state.mode === 'turns' && game.state.turnId !== player.id) throw new UserError("It's not your turn.", 409);
       return playNextSong();

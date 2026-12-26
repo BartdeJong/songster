@@ -7,7 +7,7 @@ import { UserError } from './game.js';
 import { createSession, explain } from './session.js';
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
-const FILES = new Set(['player.html', 'player.js', 'host.html', 'host.js', 'setup.html', 'setup.js', 'common.js', 'phone.js', 'transport.js', 'style.css', 'icon.svg']);
+const FILES = new Set(['player.html', 'player.js', 'host.html', 'host.js', 'setup.html', 'setup.js', 'common.js', 'celebrate.js', 'phone.js', 'transport.js', 'style.css', 'icon.svg']);
 const PAGES = { '/': 'player.html', '/host': 'host.html', '/setup': 'setup.html' };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 

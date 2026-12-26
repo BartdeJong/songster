@@ -13,9 +13,6 @@ export const MODES = ['turns', 'everyone'];
 export const SONG_SETS = ['mix', 'international', 'dutch'];
 const MAX_PLAYERS = 10;
 
-/** Coins work like the tokens in Hitster. They need turns, so they are off when everyone places at once. */
-export const COINS = { start: 2, max: 5, swap: 1, challenge: 1, card: 3 };
-
 const token = () => randomToken(18);
 const cleanName = (name) => String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 16);
 
@@ -28,27 +25,27 @@ export function fits(timeline, gap, year) {
 
 /**
  * All rules and state of one game. Knows nothing about networking or music.
- * Phases: lobby -> ready -> listening -> (challenge ->) reveal -> (ready | finished)
- * The challenge phase only exists with coins: others may bet that the active player is wrong.
+ * Phases: lobby -> ready -> listening -> reveal -> ready, or finished as soon as somebody has enough cards
  */
 export class Game {
   constructor({ songs, saved, random = randomInt }) {
     this.songs = songs;
     this.random = random;
     this.state = {
-      phase: 'lobby', mode: 'turns', songSet: 'mix', target: 10, maxPlay: 0, useCoins: false,
+      phase: 'lobby', mode: 'turns', songSet: 'mix', target: 10, maxPlay: 0,
       round: 0, turnId: null, current: null, deck: [], players: [], winners: [],
-      played: [], bets: [], passed: [], named: false,
+      played: [],
       seat: null, // the player who plays on the main screen itself
       showAll: false, // the main screen shows everyone's cards
       phonesOnly: null, // no shared screen: the host plays on a phone and everyone sees the score. null = not chosen yet
       ...saved,
     };
-    for (const p of this.state.players) p.coins ??= COINS.start; // games saved before coins existed
-  }
-
-  get coinsOn() {
-    return this.state.useCoins && this.state.mode === 'turns';
+    // Games saved by older versions: a winner had to wait for Next, and an answer could wait for a challenge.
+    if (this.state.phase === 'reveal' && this.state.winners.length) this.state.phase = 'finished';
+    if (this.state.phase === 'challenge') {
+      this.state.phase = 'listening';
+      this.reveal();
+    }
   }
 
   // ---- players ----
@@ -75,7 +72,7 @@ export class Game {
     const player = {
       id: randomToken(6), token: token(), name,
       color: COLORS.find((c) => !used.has(c)) ?? COLORS[0],
-      timeline: [], gap: null, locked: false, result: null, coins: COINS.start,
+      timeline: [], gap: null, locked: false, result: null,
     };
     if (!['lobby', 'finished'].includes(this.state.phase)) player.timeline = [this.drawStarter()];
     this.state.players.push(player);
@@ -97,13 +94,9 @@ export class Game {
     players.splice(index, 1);
     if (this.state.seat === id) this.state.seat = null;
     this.state.winners = this.state.winners.filter((w) => w !== id);
-    this.state.bets = this.state.bets.filter((b) => b.id !== id);
     if (!players.length) {
       this.toLobby();
       this.state.played = []; // the next group is a new lobby
-    } else if (this.state.phase === 'challenge') {
-      if (wasTurn) this.backToReady();
-      else this.revealIfAllAnswered();
     } else if (this.state.phase === 'listening') {
       if (this.state.mode === 'turns' && wasTurn) this.backToReady();
       else this.revealIfAllLocked();
@@ -114,7 +107,7 @@ export class Game {
 
   // ---- game flow ----
 
-  configure({ mode, target, songSet, maxPlay, useCoins }) {
+  configure({ mode, target, songSet, maxPlay }) {
     if (!['lobby', 'finished'].includes(this.state.phase)) throw new UserError('Settings can only change before a game starts.');
     if (mode !== undefined) {
       if (!MODES.includes(mode)) throw new UserError('Unknown game mode.');
@@ -131,10 +124,6 @@ export class Game {
     if (maxPlay !== undefined) {
       if (maxPlay !== 0 && (!Number.isInteger(maxPlay) || maxPlay < 5 || maxPlay > 600)) throw new UserError('Choose between 5 and 600 seconds, or the full song.');
       this.state.maxPlay = maxPlay;
-    }
-    if (useCoins !== undefined) {
-      if (typeof useCoins !== 'boolean') throw new UserError('Coins are either on or off.');
-      this.state.useCoins = useCoins;
     }
   }
 
@@ -163,7 +152,7 @@ export class Game {
     s.winners = [];
     s.turnMoved = false;
     for (const p of s.players) p.timeline = [];
-    for (const p of s.players) Object.assign(p, { timeline: [this.draw()], coins: COINS.start });
+    for (const p of s.players) p.timeline = [this.draw()];
     this.clearAnswers();
     s.turnId = s.players[this.random(s.players.length)].id;
     s.phase = 'ready';
@@ -237,9 +226,7 @@ export class Game {
   }
 
   clearAnswers() {
-    const s = this.state;
-    Object.assign(s, { bets: [], passed: [], named: false });
-    for (const p of s.players) Object.assign(p, { gap: null, locked: false, result: null });
+    for (const p of this.state.players) Object.assign(p, { gap: null, locked: false, result: null });
   }
 
   /** Without songs nobody can reach the target any more, so the longest timeline wins. */
@@ -272,97 +259,13 @@ export class Game {
   }
 
   revealIfAllLocked() {
-    if (!this.participants().every((p) => p.locked)) return;
-    if (!this.coinsOn) return this.reveal();
-    this.state.phase = 'challenge';
-    this.revealIfAllAnswered();
-  }
-
-  // ---- coins ----
-
-  /** Players who can still say that the active player is wrong. */
-  challengers() {
-    const s = this.state;
-    if (s.phase !== 'challenge') return [];
-    const active = this.player(s.turnId);
-    if (s.bets.length >= active.timeline.length) return []; // every other spot is taken
-    return s.players.filter((p) => p !== active && p.coins >= COINS.challenge && !s.passed.includes(p.id) && !s.bets.some((b) => b.id === p.id));
-  }
-
-  revealIfAllAnswered() {
-    if (!this.challengers().length) this.reveal();
-  }
-
-  /** Bets a coin on another spot of the active player's timeline. */
-  challenge(player, { round, gap }) {
-    const s = this.state;
-    if (round === s.round && s.bets.some((b) => b.id === player.id && b.gap === gap)) return; // a repeated request
-    if (round !== s.round || s.phase !== 'challenge') throw new UserError('Too late, the answer is already out.', 409);
-    if (!this.challengers().includes(player)) throw new UserError('You cannot challenge this answer.', 409);
-    const active = this.player(s.turnId);
-    if (!Number.isInteger(gap) || gap < 0 || gap > active.timeline.length) throw new UserError('Pick a spot on the timeline.');
-    if (gap === active.gap || s.bets.some((b) => b.gap === gap)) throw new UserError('That spot is already taken. Pick another one.', 409);
-    player.coins -= COINS.challenge;
-    s.bets.push({ id: player.id, gap });
-    this.revealIfAllAnswered();
-  }
-
-  pass(player, { round }) {
-    const s = this.state;
-    if (round !== s.round || !this.challengers().includes(player)) return;
-    s.passed.push(player.id);
-    this.revealIfAllAnswered();
-  }
-
-  /** The active player pays to get another song. */
-  swapSong(player) {
-    if (!this.coinsOn || !this.isPlacing(player) || player.locked) throw new UserError('You can only change the song during your own turn.', 409);
-    this.pay(player, COINS.swap);
-    this.backToReady();
-  }
-
-  /** Buys a card, which goes straight to the right spot. */
-  buyCard(player) {
-    const s = this.state;
-    if (!this.coinsOn || !['ready', 'listening'].includes(s.phase) || player.locked) throw new UserError('You cannot buy a card right now.', 409);
-    if (player.coins < COINS.card) throw new UserError(`A card costs ${COINS.card} coins.`, 409);
-    const song = this.drawStarter();
-    this.pay(player, COINS.card);
-    this.insert(player, song);
-    player.gap = null; // the spots have moved
-    if (player.timeline.length >= s.target) {
-      s.winners = [player.id];
-      s.phase = 'finished';
-    }
-    return song;
-  }
-
-  pay(player, price) {
-    if (player.coins < price) throw new UserError('You do not have enough coins.', 409);
-    player.coins -= price;
-  }
-
-  insert(player, song) {
-    const later = player.timeline.findIndex((c) => c.year > song.year);
-    const index = later < 0 ? player.timeline.length : later;
-    player.timeline.splice(index, 0, song);
-    return index;
-  }
-
-  /** The table decides if the active player named both artist and title. Tapping again takes the coin back. */
-  toggleNamed() {
-    const s = this.state;
-    const active = this.player(s.turnId);
-    if (!this.coinsOn || s.phase !== 'reveal' || !active || s.turnMoved) throw new UserError('There is no coin to give right now.', 409);
-    if (!s.named && active.coins >= COINS.max) throw new UserError(`${active.name} already has ${COINS.max} coins, the maximum.`, 409);
-    active.coins += s.named ? -1 : 1;
-    s.named = !s.named;
+    if (this.participants().every((p) => p.locked)) this.reveal();
   }
 
   /** Scores the round. A chosen but unlocked spot still counts, so a dropped phone isn't punished. */
   reveal() {
     const s = this.state;
-    if (!['listening', 'challenge'].includes(s.phase)) throw new UserError('There is nothing to reveal yet.');
+    if (s.phase !== 'listening') throw new UserError('There is nothing to reveal yet.');
     for (const p of this.participants()) {
       if (p.gap === null) {
         p.result = 'missed';
@@ -373,33 +276,13 @@ export class Game {
         p.result = 'wrong';
       }
     }
-    this.settleBets();
     s.winners = s.players.filter((p) => p.timeline.length >= s.target).map((p) => p.id);
-    s.phase = 'reveal';
-  }
-
-  /** If the active player was wrong, the first challenger with a right spot takes the card. */
-  settleBets() {
-    const s = this.state;
-    const active = this.player(s.turnId);
-    let taken = active?.result === 'correct';
-    for (const { id, gap } of s.bets) {
-      const p = this.player(id);
-      p.result = 'lost';
-      if (taken || !fits(active.timeline, gap, s.current.year)) continue;
-      taken = true;
-      p.result = 'stole';
-      p.gap = this.insert(p, s.current);
-    }
+    s.phase = s.winners.length ? 'finished' : 'reveal';
   }
 
   next() {
     const s = this.state;
     if (s.phase !== 'reveal') throw new UserError('Reveal the song first.');
-    if (s.winners.length) {
-      s.phase = 'finished';
-      return;
-    }
     if (!this.state.turnMoved) this.advanceTurn();
     this.state.turnMoved = false;
     this.backToReady();
@@ -413,8 +296,6 @@ export class Game {
 
   backToReady() {
     const s = this.state;
-    // A song that is called off before the answer gives the bets back.
-    if (s.phase === 'challenge') for (const { id } of s.bets) this.player(id).coins += COINS.challenge;
     s.phase = 'ready';
     s.current = null;
     this.clearAnswers();
@@ -422,19 +303,19 @@ export class Game {
 
   /** Throws away the current song; the same player gets another one. */
   skipSong() {
-    if (!['listening', 'challenge'].includes(this.state.phase)) throw new UserError('No song is playing.');
+    if (this.state.phase !== 'listening') throw new UserError('No song is playing.');
     this.backToReady();
   }
 
   skipTurn() {
-    if (!['ready', 'listening', 'challenge'].includes(this.state.phase)) throw new UserError('There is no turn to skip.');
+    if (!['ready', 'listening'].includes(this.state.phase)) throw new UserError('There is no turn to skip.');
     this.backToReady();
     this.advanceTurn();
   }
 
   toLobby() {
     Object.assign(this.state, { phase: 'lobby', current: null, turnId: null, winners: [], deck: [] });
-    for (const p of this.state.players) Object.assign(p, { timeline: [], coins: COINS.start });
+    for (const p of this.state.players) p.timeline = [];
     this.clearAnswers();
   }
 
@@ -452,11 +333,11 @@ export class Game {
     const s = this.state;
     return {
       phase: s.phase, mode: s.mode, songSet: s.songSet, target: s.target, round: s.round,
-      turnId: s.turnId, winners: s.winners, song: this.publicSong(), maxPlay: s.maxPlay, useCoins: s.useCoins,
-      coinsOn: this.coinsOn, bets: s.bets, deciding: this.challengers().map((p) => p.id), named: s.named, played: s.played.length, phonesOnly: s.phonesOnly === true,
+      turnId: s.turnId, winners: s.winners, song: this.publicSong(), maxPlay: s.maxPlay,
+      played: s.played.length, phonesOnly: s.phonesOnly === true,
       players: s.players.map((p) => ({
         id: p.id, name: p.name, color: p.color, count: p.timeline.length,
-        locked: p.locked, result: p.result, connected: isConnected(p.id), coins: this.coinsOn ? p.coins : null,
+        locked: p.locked, result: p.result, connected: isConnected(p.id),
         ...(s.phonesOnly && { timeline: p.timeline.map(card) }), // there is no shared screen to look at
       })),
     };
@@ -474,15 +355,11 @@ export class Game {
   }
 
   playerView(player, isConnected) {
-    const active = this.state.phase === 'challenge' && this.player(this.state.turnId);
     return {
       ...this.summary(isConnected),
-      // Challengers pick a spot on the active player's timeline.
-      ...(active && { rival: { name: active.name, timeline: active.timeline.map(card), gap: active.gap } }),
       me: {
         id: player.id, name: player.name, color: player.color, timeline: player.timeline.map(card),
         gap: player.gap, locked: player.locked, result: player.result, placing: this.isPlacing(player),
-        coins: this.coinsOn ? player.coins : null,
       },
     };
   }

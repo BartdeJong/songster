@@ -132,6 +132,4 @@ export function spotLabel(timeline, gap) {
   return !before ? `Before ${after}` : !after ? `After ${before}` : `Between ${before} and ${after}`;
 }
 
-export const coin = (amount) => h('span', { class: 'coin', 'aria-label': `${amount} ${amount === 1 ? 'coin' : 'coins'}` }, String(amount));
-
 export const dot = (player) => h('i', { class: `dot ${player.connected ? '' : 'off'}`, style: { '--color': player.color } });

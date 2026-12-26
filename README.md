@@ -42,21 +42,10 @@ If phones cannot open the game, check that they are on the same Wi-Fi (not a gue
 - **Take turns:** one player places each song. **All at once:** everybody places every song.
 - **Playing on the iPad itself:** tap *Play on this iPad too* in the lobby (or *Menu > Play on this iPad* during a game) and enter a name. You then place your songs on the main screen, without a phone. To move to a phone later, tap your name and scan the code.
 - **Everyone's cards on the iPad:** set *Cards on screen* to *All* in the lobby, or switch it at any time in the *Menu*.
-- **Next** starts the next song right away. *Maximum play time* in the lobby stops each song after 20, 30 or 60 seconds, or lets it play in full.
+- **Next** starts the next song right away. Every player has it on their phone, and the first tap counts. *Maximum play time* in the lobby stops each song after 20, 30 or 60 seconds, or lets it play in full.
 - A song never comes back in the same lobby, also not in the next game. To start over, use *Menu > Allow all songs again* in the lobby.
 - Set the iPad's Auto-Lock to *Never* while playing.
 - The Spotify app, lock screen and Control Center show the current song on every device that uses the same account. Keep those out of sight.
-
-### Hitster coins (optional, only when taking turns)
-
-Everyone starts with 2 coins and can have at most 5.
-
-- **Earn one:** say the artist and title out loud on your own turn, before the answer is shown. The table decides, and someone taps *Named artist + title* on the iPad.
-- **1 coin, other song:** swap the song on your own turn.
-- **1 coin, challenge:** think the player is wrong? Pick another spot on their timeline. If they are wrong and you are right, you get the card. The coin is gone either way.
-- **3 coins, buy a card:** it goes to the right spot on your timeline by itself.
-
-After a player locks in, the others choose *Challenge* or *Pass* on their phone. *Reveal now* on the iPad skips the wait.
 
 ## Reconnecting
 

@@ -1,4 +1,5 @@
-import { coin, dialog, dot, h, songCard, spotLabel, toast } from './common.js';
+import { followWinner } from './celebrate.js';
+import { dialog, dot, h, songCard, spotLabel, toast } from './common.js';
 import { createPhone, scores } from './phone.js';
 import { live, qr, readHostKey, request, setupLink } from './transport.js';
 
@@ -7,7 +8,6 @@ const offline = document.querySelector('#offline');
 const key = readHostKey();
 let state;
 let joinUrl = '';
-let bet = null; // { round, gap }: the spot the player on this iPad is about to challenge with
 
 /** Scope 'host' runs the game, 'seat' plays along as the player on this iPad. */
 async function act(action, body = {}, scope = 'host') {
@@ -80,8 +80,8 @@ function showMenu() {
     if ((!question || confirm(question)) && await act(action, body)) el.close();
   } }, label);
   const el = dialog('Game menu', h('div', { class: 'list' },
-    ['listening', 'challenge'].includes(phase) && item('Skip this song', 'skipSong'),
-    ['ready', 'listening', 'challenge'].includes(phase) && state.mode === 'turns' && item('Skip this turn', 'skipTurn'),
+    phase === 'listening' && item('Skip this song', 'skipSong'),
+    ['ready', 'listening'].includes(phase) && state.mode === 'turns' && item('Skip this turn', 'skipTurn'),
     phase !== 'lobby' && !state.phonesOnly && item(state.showAll ? "Show one player's cards" : "Show everyone's cards", 'showAll', null, '', { showAll: !state.showAll }),
     phase !== 'lobby' && !state.seat && h('button', { onclick: () => { el.close(); joinHere(); } }, `Play on ${here()}`),
     state.phonesOnly && phase !== 'lobby' && h('button', { onclick: () => { el.close(); showJoinCode(); } }, 'Join code'),
@@ -97,8 +97,8 @@ const showJoinCode = () => dialog('Join or come back', h('img', { class: 'qr', s
 
 // ---- screens ----
 
-const options = (label, field, list, { disabled = false, action = 'configure' } = {}) => h('div', {}, h('b', {}, label), h('div', { class: 'options' },
-  list.map(([value, text]) => h('button', { 'aria-pressed': String(state[field] === value && !disabled), disabled, onclick: () => act(action, { [field]: value }) }, text))));
+const options = (label, field, list, action = 'configure') => h('div', {}, h('b', {}, label), h('div', { class: 'options' },
+  list.map(([value, text]) => h('button', { 'aria-pressed': String(state[field] === value), onclick: () => act(action, { [field]: value }) }, text))));
 
 const joinCode = () => h('div', { class: 'join' }, h('h1', {}, 'Scan to join'), h('img', { class: 'qr', src: qr(key), alt: 'Join code' }),
   h('p', { class: 'muted' }, joinUrl.replace(/^https?:\/\//, '')));
@@ -118,12 +118,10 @@ const gameOptions = () => [
   options('Cards to win', 'target', [[5, '5'], [8, '8'], [10, '10'], [15, '15']]),
   options('Maximum play time', 'maxPlay', [[20, '20 s'], [30, '30 s'], [60, '60 s'], [0, 'Full']]),
 ];
-const coinOption = () => options(state.mode === 'turns' ? 'Hitster coins' : 'Coins (turns only)', 'useCoins', [[false, 'Off'], [true, 'On']], { disabled: state.mode !== 'turns' });
-
 const lobby = () => h('div', { class: 'lobby-grid' },
   joinCode(),
   h('div', { class: 'settings' }, gameOptions(),
-    h('div', { class: 'pair' }, coinOption(), options('Cards on screen', 'showAll', [[false, 'One'], [true, 'All']], { action: 'showAll' })),
+    options('Cards on screen', 'showAll', [[false, 'One'], [true, 'All']], 'showAll'),
     startButton()));
 
 // ---- buttons that run a round ----
@@ -132,19 +130,14 @@ const playButton = () => h('button', { class: 'primary big', disabled: state.mus
 const songButtons = () => [
   state.music.playing ? button('Pause', 'pause') : !state.music.over && button('Resume', 'resume'), button(state.phonesOnly ? 'Restart song' : 'Play from the start', 'replay'), button('Reveal now', 'reveal')];
 const nextButton = () => (state.music.busy ? h('button', { class: 'primary big', disabled: true }, 'Starting…')
-  : button(state.winners.length ? 'See the winner' : 'Next', 'next', 'primary big'));
+  : button('Next', 'next', 'primary big', { round: state.round }));
+const pauseButton = () => state.music.playing && button('Pause', 'pause');
 const finishButtons = () => [button('Play again', 'start', 'primary big'), button('Back to lobby', 'lobby', 'big')];
-function namedButton() {
-  const active = state.players.find((p) => p.id === state.turnId);
-  return state.coinsOn && active && (state.named || active.coins < 5)
-    && button(state.named ? `✓ ${active.name} got a coin` : 'Named artist + title: +1 coin', 'named', state.named ? 'given' : '');
-}
 
 // ---- the player on this iPad ----
 
 const seated = () => state.players.find((p) => p.id === state.seat);
 const isPlacing = (p) => state.phase === 'listening' && !p.locked && (state.mode === 'everyone' || state.turnId === p.id);
-const isDeciding = (p) => state.deciding.includes(p.id);
 
 /** An unlocked spot already counts, just like on a phone. */
 async function place(gap, lock) {
@@ -160,31 +153,13 @@ async function place(gap, lock) {
 /** What tapping a spot on this timeline does, if the player on this iPad may pick one now. */
 function picker(player) {
   const me = seated();
-  if (!me) return null;
-  if (player === me && isPlacing(me)) return { chosen: me.gap, choose: (gap) => place(gap, false) };
-  if (player.id === state.turnId && isDeciding(me)) return { chosen: bet?.gap, choose: (gap) => { bet = { round: state.round, gap }; render(); } };
-  return null;
-}
-
-async function buyCard() {
-  if (!confirm('Buy a card for 3 coins? It goes to the right spot by itself.')) return;
-  const card = (await act('buy', {}, 'seat'))?.card;
-  if (card) toast(`New card: ${card.year}, ${card.title} by ${card.artist}`);
+  return me && player === me && isPlacing(me) ? { chosen: me.gap, choose: (gap) => place(gap, false) } : null;
 }
 
 function seatActions() {
   const me = seated();
-  if (!me) return null;
-  const { round, coinsOn, phase } = state;
-  const placing = isPlacing(me);
-  const actions = [
-    coinsOn && placing && me.coins >= 1 && button(['Other song ', coin(1)], 'swap', '', {}, 'seat'),
-    coinsOn && me.coins >= 3 && ['ready', 'listening'].includes(phase) && !me.locked && h('button', { onclick: buyCard }, 'Buy a card ', coin(3)),
-    placing && h('button', { class: 'primary big', disabled: me.gap === null, onclick: () => place(seated().gap, true) }, me.gap === null ? 'Tap a spot' : 'Lock it in'),
-    isDeciding(me) && button('Pass', 'pass', 'big', { round }, 'seat'),
-    isDeciding(me) && h('button', { class: 'primary big', disabled: !bet, onclick: () => act('challenge', bet, 'seat') }, 'Challenge ', coin(1)),
-  ].filter(Boolean);
-  return actions.length > 0 && h('div', { class: 'actions mine' }, h('span', { class: 'who' }, dot(me), me.name), actions);
+  return me && isPlacing(me) && h('div', { class: 'actions mine' }, h('span', { class: 'who' }, dot(me), me.name),
+    h('button', { class: 'primary big', disabled: me.gap === null, onclick: () => place(seated().gap, true) }, me.gap === null ? 'Tap a spot' : 'Lock it in'));
 }
 
 // ---- timelines ----
@@ -192,32 +167,25 @@ function seatActions() {
 function timeline(player) {
   if (!player) return null;
   const { phase } = state;
-  const right = phase === 'reveal' && ['correct', 'stole'].includes(player.result);
+  const right = ['reveal', 'finished'].includes(phase) && player.result === 'correct';
   // When everybody places at once, the others must not see a choice before the answer.
   const secret = phase === 'listening' && state.mode === 'everyone' && player.id !== state.seat;
-  // The spots picked by the player and by challengers. A right answer already has its card there.
-  const marks = new Map();
-  if (!right && !secret && ['listening', 'challenge', 'reveal'].includes(phase)) {
-    if (player.gap !== null) marks.set(player.gap, h('div', { class: 'here', style: { '--color': player.color } }, h('b', {}, phase === 'reveal' ? '✕' : '♪'), h('span', {}, player.name)));
-    for (const { id, gap } of player.id === state.turnId ? state.bets : []) {
-      const p = state.players.find((q) => q.id === id);
-      if (p) marks.set(gap, h('div', { class: 'here', style: { '--color': p.color } }, h('b', {}, phase === 'reveal' ? (p.result === 'stole' ? '✓' : '✕') : '?'), h('span', {}, p.name)));
-    }
-  }
+  // The spot the player picked. A right answer already has its card there.
+  const mark = !right && !secret && ['listening', 'reveal'].includes(phase) && player.gap !== null
+    && h('div', { class: 'here', style: { '--color': player.color } }, h('b', {}, phase === 'reveal' ? '✕' : '♪'), h('span', {}, player.name));
   const pick = picker(player);
   if (pick) {
     const last = player.timeline.length;
     const slot = (gap) => {
       const chosen = pick.chosen === gap;
-      const taken = player.id !== state.seat && marks.has(gap);
-      return h('button', { class: `slot ${chosen ? 'chosen' : ''} ${gap === last ? 'after' : ''}`, disabled: taken, 'aria-pressed': String(chosen),
-        'aria-label': spotLabel(player.timeline, gap), onclick: () => pick.choose(gap) }, taken ? '✕' : chosen ? '♪' : '+');
+      return h('button', { class: `slot ${chosen ? 'chosen' : ''} ${gap === last ? 'after' : ''}`, 'aria-pressed': String(chosen),
+        'aria-label': spotLabel(player.timeline, gap), onclick: () => pick.choose(gap) }, chosen ? '♪' : '+');
     };
     return h('div', { class: 'cards pick' }, player.timeline.map((song, i) => h('div', { class: 'cell' }, slot(i), songCard(song), i === last - 1 && slot(last))));
   }
   const items = [];
   for (let i = 0; i <= player.timeline.length; i++) {
-    if (marks.has(i)) items.push(marks.get(i));
+    if (mark && player.gap === i) items.push(mark);
     if (i < player.timeline.length) items.push(songCard(player.timeline[i], right && player.gap === i ? 'new' : ''));
   }
   return h('div', { class: 'cards' }, items);
@@ -228,11 +196,11 @@ const board = () => h('div', { class: `board ${state.players.length > 5 ? 'many'
   const turn = state.phase === 'finished' ? state.winners.includes(p.id) : state.mode === 'turns' && p.id === state.turnId;
   const note = noteFor(p);
   // With many players there is only room for either the score or what somebody is doing.
-  const acting = ['Choosing…', 'Locked in', 'Deciding…', 'Challenges!'].includes(note);
+  const acting = ['Choosing…', 'Locked in'].includes(note);
   return h('div', { class: `row ${turn ? 'turn' : ''} ${picker(p) ? 'picking' : ''}` },
     h('button', { class: `owner ${acting ? 'acting' : ''}`, onclick: () => showPlayer(p) },
       h('span', { class: 'line' }, dot(p), h('span', { class: 'name' }, p.name)),
-      h('span', { class: 'line' }, h('b', {}, `${p.count}/${state.target}`), p.coins !== null && coin(p.coins), h('small', {}, note))),
+      h('span', { class: 'line' }, h('b', {}, `${p.count}/${state.target}`), h('small', {}, note))),
     timeline(p));
 }));
 
@@ -265,28 +233,29 @@ function fitBox(box, count) {
   box.style.gridAutoRows = `${Math.floor(tall)}px`;
   box.style.setProperty('--size', `${size}px`);
   // Long titles get smaller text. If that gets hard to read, the artist makes room: year and title matter most.
-  const fitsWith = (card, text) => {
-    card.style.setProperty('--text', `${text}px`);
-    return card.scrollHeight <= card.clientHeight && card.scrollWidth <= card.clientWidth;
-  };
-  for (const card of box.querySelectorAll('.card')) {
-    card.classList.remove('tight', 'tighter', 'line', 'bare');
-    const least = small ? 12 : 14;
-    let text = Math.max(least + 1, Math.min(26, size / 6.5));
-    while (!fitsWith(card, text)) {
-      if (text > least) text -= 1;
-      else if (!card.classList.contains('tight')) card.classList.add('tight');
-      else {
-        card.classList.add('tighter'); // a very long title ends in …
-        if (small && !fitsWith(card, text)) card.classList.add('line');
-        if (small && !fitsWith(card, text)) card.classList.add('bare'); // the year matters most
-        break;
-      }
+  const fits = (card) => card.scrollHeight <= card.clientHeight && card.scrollWidth <= card.clientWidth;
+  const least = small ? 12 : 14;
+  const crowded = [...box.querySelectorAll('.card')].filter((card) => {
+    card.classList.remove('tight', 'bare');
+    for (let text = Math.max(least + 1, Math.min(26, size / 6.5)); ; text = Math.max(least, text - 1)) {
+      card.style.setProperty('--text', `${text}px`);
+      if (fits(card)) return false;
+      if (text === least) break;
     }
-  }
+    card.classList.add('tight');
+    return !fits(card);
+  });
+  // Anything that moves the year or title is done for all cards together, so they stay on the same height.
+  box.classList.remove('tighter', 'line');
+  const stillCrowded = (step) => {
+    box.classList.add(step);
+    return crowded.filter((card) => !fits(card));
+  };
+  if (!crowded.length || !stillCrowded('tighter').length || !small) return; // a very long title ends in …
+  for (const card of stillCrowded('line')) card.classList.add('bare'); // the year matters most
 }
 
-/** On the board every row already shows who is still deciding. */
+/** On the board every row already shows who is still choosing. */
 const waitingFor = (players) => (state.showAll ? '' : ` Waiting for ${players.map((p) => p.name).join(', ')}`);
 
 function stage() {
@@ -298,19 +267,13 @@ function stage() {
   if (phase === 'lobby') return [lobby()];
   if (phase === 'finished') {
     const winners = state.players.filter((p) => state.winners.includes(p.id));
-    return [h('h1', {}, winners.length ? `${winners.map((p) => p.name).join(' and ')} won!` : 'Game over'), cards(winners[0]),
-      h('div', { class: 'actions' }, finishButtons())];
+    return [h('h1', {}, winners.length ? `🏆 ${winners.map((p) => p.name).join(' and ')} won!` : 'Game over'), cards(winners[0]),
+      h('div', { class: 'actions' }, pauseButton(), finishButtons())];
   }
   if (phase === 'ready') {
     return [h('h1', {}, turns ? `${active?.name} is up` : 'Everyone ready?'),
       playButton(),
       cards(turns ? active : me), seatActions()];
-  }
-  if (phase === 'challenge') {
-    const deciding = state.players.filter((p) => state.deciding.includes(p.id));
-    return [h('h1', {}, `Is ${active?.name} right?`),
-      h('p', { class: 'muted' }, `${me && isDeciding(me) ? `Think not? ${me.name}, tap the right spot. Others use their phone.` : 'Challenge on your phone for 1 coin.'}${waitingFor(deciding)}`),
-      h('div', { class: 'actions' }, songButtons()), cards(active), seatActions()];
   }
   if (phase === 'listening') {
     const waiting = state.players.filter((p) => !p.locked);
@@ -321,19 +284,16 @@ function stage() {
       cards(turns ? active : me), seatActions()];
   }
   const right = state.players.filter((p) => p.result === 'correct').map((p) => p.name);
-  const thief = state.players.find((p) => p.result === 'stole');
-  const verdict = thief ? `${thief.name} takes the card!` : turns ? { correct: `${active?.name} got it!`, wrong: `Not quite, ${active?.name}`, missed: 'No answer this time' }[active?.result] ?? 'The answer'
+  const verdict = turns ? { correct: `${active?.name} got it!`, wrong: `Not quite, ${active?.name}`, missed: 'No answer this time' }[active?.result] ?? 'The answer'
     : right.length ? `${right.join(', ')} got it!` : 'Nobody got it';
   return [h('h1', {}, verdict), songCard(song, 'answer'),
-    h('div', { class: 'actions' }, music.playing && button('Pause', 'pause'), namedButton(), nextButton()),
+    h('div', { class: 'actions' }, pauseButton(), nextButton()),
     cards(turns ? active : me)];
 }
 
 function noteFor(p) {
   const playing = state.phase === 'listening' && state.mode === 'everyone';
-  const challenge = state.phase === 'challenge' && p.id !== state.turnId
-    && (state.deciding.includes(p.id) ? 'Deciding…' : state.bets.some((b) => b.id === p.id) ? 'Challenges!' : '');
-  return !p.connected ? 'Away' : playing ? (p.locked ? 'Locked in' : 'Choosing…') : challenge || (p.id === state.seat ? 'This iPad' : '');
+  return !p.connected ? 'Away' : playing ? (p.locked ? 'Locked in' : 'Choosing…') : p.id === state.seat ? 'This iPad' : '';
 }
 
 function person(p) {
@@ -341,7 +301,7 @@ function person(p) {
   const started = state.phase !== 'lobby';
   return h('button', { class: `person ${state.mode === 'turns' && p.id === state.turnId ? 'turn' : ''}`, onclick: () => showPlayer(p) },
     h('span', { class: 'line' }, dot(p), h('span', { class: 'name' }, p.name), note && h('small', {}, note),
-      started && p.coins !== null && coin(p.coins), started && h('span', { class: 'n' }, String(p.count))),
+      started && h('span', { class: 'n' }, String(p.count))),
     started && h('span', { class: 'pips', style: { '--color': p.color }, 'aria-hidden': 'true' },
       Array.from({ length: Math.max(state.target, p.count) }, (_, i) => h('i', { class: i < p.count ? 'have' : '' }))));
 }
@@ -358,19 +318,19 @@ function phoneLobby() {
     h('header', {}, h('div', { class: 'brand' }, h('img', { src: 'icon.svg', alt: '' }), 'Songster'), h('button', { class: 'menu', onclick: showMenu }, 'Menu')),
     joinCode(),
     state.players.length > 0 && scores(state, showPlayer),
-    h('div', { class: 'settings' }, options('Screens', 'phonesOnly', [[true, 'Only phones'], [false, 'One big screen']], { action: 'phonesOnly' }),
-      gameOptions(), coinOption(),
+    h('div', { class: 'settings' }, options('Screens', 'phonesOnly', [[true, 'Only phones'], [false, 'One big screen']], 'phonesOnly'),
+      gameOptions(),
       state.music.connected && h('div', {}, h('b', {}, 'Music plays on'), h('div', { class: 'options' }, h('button', { onclick: chooseDevice }, state.music.device?.name ?? 'Choose device'))))),
   h('div', { class: 'bottom' }, startButton())];
 }
 
 function phoneHost() {
-  const { phase, music, you } = state;
+  const { phase, you } = state;
   if (phase === 'lobby') return phoneLobby();
   const menu = h('button', { class: 'menu', onclick: showMenu }, 'Menu');
   const row = (...buttons) => h('div', { class: 'extras' }, ...buttons);
-  const controls = ['listening', 'challenge'].includes(phase) ? row(songButtons())
-    : phase === 'reveal' ? row(music.playing && button('Pause', 'pause'), namedButton()) : null;
+  const controls = phase === 'listening' ? row(songButtons())
+    : ['reveal', 'finished'].includes(phase) && state.music.playing ? row(pauseButton()) : null;
   const main = { ready: playButton, reveal: nextButton }[phase]?.();
   const bottom = phase === 'finished' ? h('div', { class: 'bottom two' }, finishButtons()) : main && h('div', { class: 'bottom' }, main);
   if (you) return phone.view(you, { controls, bottom, menu });
@@ -383,8 +343,6 @@ function render() {
   if (state.phonesOnly) return app.replaceChildren(...phoneHost());
   const { music } = state;
   const me = seated();
-  const taken = (gap) => state.bets.some((b) => b.gap === gap) || state.players.find((p) => p.id === state.turnId)?.gap === gap;
-  if (bet && (!me || !isDeciding(me) || bet.round !== state.round || taken(bet.gap))) bet = null; // somebody else was first
   const all = state.showAll && state.phase !== 'lobby';
   let content = stage();
   if (all) { // what is above the board shares a line where possible, so the cards get the space
@@ -409,6 +367,7 @@ live({
   check: async () => { ({ joinUrl } = await request(`/api/host/session?key=${encodeURIComponent(key)}`)); },
   streamUrl: () => `/api/host/stream?key=${key}`,
   onState: (next) => {
+    followWinner(state, next, next.you?.me.id);
     state = next;
     render();
     // Somebody who opens this on a phone most likely has no iPad in the middle of the table.

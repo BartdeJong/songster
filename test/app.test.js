@@ -194,6 +194,20 @@ test('next starts the next song at once, and a song stops after the maximum play
   assert.match(app.music.log.filter((entry) => entry !== 'pause').at(-1), /^play/);
 });
 
+test('every player can go to the next song, and only the first tap counts', async () => {
+  const app = await boot();
+  const tokens = [];
+  for (const name of ['Ann', 'Bob']) tokens.push({ 'x-token': (await app.post('/api/join', { name })).token });
+  await app.host('start');
+  await app.host('play');
+  await app.post('/api/player/next', { round: 1 }, tokens[0]);
+  assert.equal(app.game.state.phase, 'listening'); // not before the answer
+  await app.host('reveal');
+  const taps = await Promise.all([...tokens.map((token) => app.post('/api/player/next', { round: 1 }, token)), app.host('next', { round: 1 })]);
+  assert.deepEqual(taps.map((tap) => tap.status), [200, 200, 200]);
+  assert.deepEqual([app.game.state.phase, app.game.state.round], ['listening', 2]);
+});
+
 test('a problem after next stops the old song and leaves a play button', async () => {
   const app = await boot();
   await app.post('/api/join', { name: 'Ann' });
@@ -204,30 +218,6 @@ test('a problem after next stops the old song and leaves a play button', async (
   assert.equal((await app.host('next')).status, 409);
   assert.equal(app.game.state.phase, 'ready');
   assert.equal(app.music.log.at(-1), 'pause');
-});
-
-test('coins work over the network: challenge, swap and buy', async () => {
-  const app = await boot();
-  const tokens = {};
-  for (const name of ['Ann', 'Bob']) tokens[name] = { 'x-token': (await app.post('/api/join', { name })).token };
-  await app.host('configure', { useCoins: true });
-  await app.host('start');
-  await app.host('play');
-  const active = app.game.player(app.game.state.turnId);
-  const other = app.game.state.players.find((p) => p !== active);
-  const phone = await app.open(`/api/stream?token=${tokens[other.name]['x-token']}`);
-  assert.equal((await app.post('/api/player/swap', {}, tokens[active.name])).status, 200);
-  assert.deepEqual([app.game.state.phase, app.game.state.round, active.coins], ['listening', 2, 1]);
-  await app.post('/api/player/place', { round: 2, gap: 0, lock: true }, tokens[active.name]);
-  await until(() => phone.views.at(-1)?.rival);
-  assert.equal(phone.views.at(-1).song, null);
-  assert.deepEqual(phone.views.at(-1).deciding, [other.id]);
-  assert.equal((await app.post('/api/player/challenge', { round: 2, gap: 1 }, tokens[other.name])).status, 200);
-  assert.equal(app.game.state.phase, 'reveal');
-  await app.host('next');
-  other.coins = 3;
-  const bought = await app.post('/api/player/buy', {}, tokens[other.name]);
-  assert.ok(bought.card.title);
 });
 
 test('the game ends with a winner when no playable song is left', async () => {

@@ -1,3 +1,4 @@
+import { followWinner } from './celebrate.js';
 import { dot, h, toast } from './common.js';
 import { createPhone } from './phone.js';
 import { live, request, takeToken } from './transport.js';
@@ -32,7 +33,7 @@ function connect() {
   connection = live({
     check: async () => { memory.name = (await request(`/api/session?token=${memory.token}`)).name; },
     streamUrl: () => `/api/stream?token=${memory.token}`,
-    onState: (next) => { state = next; render(); },
+    onState: (next) => { followWinner(state, next, next.me.id); state = next; render(); },
     onStatus: (ok) => { offline.hidden = ok; },
     onAlive: () => send('seen').catch(() => {}),
     onRejected: () => { memory.token = null; offline.hidden = true; showJoin(); },
