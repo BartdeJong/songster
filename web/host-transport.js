@@ -1,8 +1,10 @@
 import { Peer } from 'peerjs';
 import QRCode from 'qrcode';
-import songsText from '../songs.txt';
+import inventions from '../inventions.txt';
+import quotes from '../quotes.txt';
+import songs from '../songs.txt';
 import { HttpError, keepLive } from '../public/common.js';
-import { parseSongs } from '../server/parse-songs.js';
+import { parseCards } from '../server/parse-cards.js';
 import { createSession, explain } from '../server/session.js';
 import { SilentMusic } from '../server/spotify.js';
 import { serve } from './room.js';
@@ -12,7 +14,7 @@ import { BrowserStore, connectSpotify, deviceStore } from './storage.js';
 
 const demo = new URLSearchParams(location.search).has('demo');
 const store = demo ? new BrowserStore(sessionStorage, 'songster.demo.') : deviceStore();
-const session = createSession({ songs: parseSongs(songsText), store, music: demo ? new SilentMusic() : connectSpotify(store) });
+const session = createSession({ songs: parseCards({ songs, inventions, quotes }), store, music: demo ? new SilentMusic() : connectSpotify(store) });
 const { config, game } = session;
 
 const LETTERS = 'abcdefghijkmnpqrstuvwxyz23456789'; // 32 of them, without l, o, 0 and 1

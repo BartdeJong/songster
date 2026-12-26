@@ -1,4 +1,4 @@
-import { dialog, dot, h, songCard, spotLabel, toast } from './common.js';
+import { answerCard, dialog, dot, h, promptCard, songCard, spotLabel, toast, WORDS } from './common.js';
 
 function gapButton(timeline, gap, chosen, enabled, onclick) {
   const label = spotLabel(timeline, gap);
@@ -76,6 +76,7 @@ export function createPhone({ send, redraw, manage, isHost = false }) {
 
   function status() {
     const { me, phase, mode, song } = state;
+    const words = WORDS[state.kind];
     const active = state.players.find((p) => p.id === state.turnId);
     const main = state.phonesOnly ? "the host's phone" : 'the iPad';
     const mine = mode === 'everyone' || state.turnId === me.id;
@@ -84,12 +85,12 @@ export function createPhone({ send, redraw, manage, isHost = false }) {
     if (phase === 'lobby') return box('', `Hi ${me.name}, you're in!`, `The game starts on ${main}.`);
     if (phase === 'finished') {
       const winners = state.players.filter((p) => state.winners.includes(p.id));
-      const card = song && songCard(song);
+      const card = song && answerCard(song);
       return state.winners.includes(me.id) ? box('correct', '🏆 You won!', `You collected ${me.timeline.length} cards.`, card)
         : box('', `${winners.map((p) => p.name).join(' and ') || 'Nobody'} won`, `You collected ${me.timeline.length} cards.`, card);
     }
     if (phase === 'reveal') {
-      const card = song && songCard(song);
+      const card = song && answerCard(song);
       if (me.result === 'correct') return box('correct', 'Right! The card is yours.', null, card);
       if (me.result === 'wrong') return box('wrong', 'Not quite.', 'This card is gone.', card);
       if (me.result === 'missed') return box('missed', 'No answer this time.', null, card);
@@ -97,11 +98,11 @@ export function createPhone({ send, redraw, manage, isHost = false }) {
       return box('', verdict ?? 'The answer', null, card);
     }
     if (phase === 'ready') {
-      if (mode === 'everyone') return box('', 'Get ready', isHost ? 'Start the song when everyone is quiet.' : `The next song starts on ${main}.`);
-      return mine ? box('go', "It's your turn", 'Start the song when everyone is quiet.') : box('', `${active?.name} is up`, 'Listen along!');
+      if (mode === 'everyone') return box('', 'Get ready', isHost ? words.ready : `${words.starts} ${main}.`);
+      return mine ? box('go', "It's your turn", words.ready) : box('', `${active?.name} is up`, words.others);
     }
-    if (me.locked) return box('', 'Locked in', 'Waiting for the others…');
-    return mine ? box('go', 'When did this song come out?', 'Tap the right spot on your timeline.') : box('', `${active?.name} is choosing`, 'What would you pick?');
+    if (me.locked) return box('', 'Locked in', 'Waiting for the others…', promptCard(state.prompt));
+    return mine ? box('go', words.ask, 'Tap the right spot on your timeline.', promptCard(state.prompt)) : box('', `${active?.name} is choosing`, 'What would you pick?', promptCard(state.prompt));
   }
 
   /** `controls` go below the status; `bottom` is used when this player has nothing to press there. */
@@ -131,7 +132,7 @@ export function createPhone({ send, redraw, manage, isHost = false }) {
       me.placing && !me.locked && h('div', { class: 'bottom' },
         h('button', { class: 'primary big', disabled: me.gap === null || sending, onclick: () => place(state.me.gap, true) }, sending ? 'Sending…' : 'Lock it in')),
       canStart && h('div', { class: 'bottom' },
-        h('button', { class: 'primary big', disabled: state.musicBusy, onclick: (event) => tell(event, 'play') }, state.musicBusy ? 'Starting…' : 'Play the song')),
+        h('button', { class: 'primary big', disabled: state.musicBusy, onclick: (event) => tell(event, 'play') }, state.musicBusy ? 'Starting…' : WORDS[state.kind].play)),
       state.phase === 'reveal' && h('div', { class: 'bottom' },
         h('button', { class: 'primary big', disabled: tooSoon, onclick: (event) => tell(event, 'next', { round: state.round }) }, 'Next')),
     ].filter(Boolean);

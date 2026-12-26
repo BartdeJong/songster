@@ -1,0 +1,76 @@
+# One quote per line:  year | who said it, or the film | quote
+# The year is the year it was first said, written or shown.
+# Lines starting with # are ignored. Restart the server after editing.
+
+1637 | René Descartes | Ik denk, dus ik ben
+1775 | Patrick Henry | Give me liberty, or give me death!
+1789 | Benjamin Franklin | Nothing is certain, except death and taxes
+1859 | Charles Dickens | It was the best of times, it was the worst of times
+1860 | Multatuli | Ik ben makelaar in koffi, en woon op de Lauriergracht
+1863 | Abraham Lincoln | Government of the people, by the people, for the people
+1871 | Henry Morton Stanley | Dr. Livingstone, I presume?
+1882 | Friedrich Nietzsche | God is dood
+1933 | Franklin D. Roosevelt | The only thing we have to fear is fear itself
+1939 | Gone with the Wind | Frankly, my dear, I don't give a damn
+1940 | Winston Churchill | We shall fight on the beaches
+1940 | Winston Churchill | Never was so much owed by so many to so few
+1941 | Franklin D. Roosevelt | A date which will live in infamy
+1942 | Casablanca | Here's looking at you, kid
+1942 | Douglas MacArthur | I shall return
+1946 | Winston Churchill | An iron curtain has descended across the Continent
+1960 | Psycho | A boy's best friend is his mother
+1961 | John F. Kennedy | Ask not what your country can do for you
+1962 | Dr. No | Bond. James Bond.
+1963 | John F. Kennedy | Ich bin ein Berliner
+1963 | Martin Luther King Jr. | I have a dream
+1964 | Muhammad Ali | Float like a butterfly, sting like a bee
+1966 | John Lennon | We're more popular than Jesus now
+1968 | Andy Warhol | In the future, everyone will be famous for 15 minutes
+1969 | Neil Armstrong | That's one small step for man, one giant leap for mankind
+1970 | Jack Swigert, Apollo 13 | Houston, we've had a problem
+1970 | Dolle Mina | Baas in eigen buik
+1972 | The Godfather | I'm gonna make him an offer he can't refuse
+1973 | Richard Nixon | I am not a crook
+1974 | Herman Kuiphof, WK-finale | Zijn we er toch nog ingetuind
+1975 | Jaws | You're gonna need a bigger boat
+1976 | Taxi Driver | You talkin' to me?
+1977 | Star Wars | May the Force be with you
+1980 | The Empire Strikes Back | No, I am your father
+1980 | Krakers in Amsterdam | Geen woning, geen kroning
+1982 | E.T. | E.T. phone home
+1983 | Scarface | Say hello to my little friend!
+1984 | The Terminator | I'll be back
+1985 | Jan Sipkema, Elfstedentocht | It sil heve
+1987 | Dirty Dancing | Nobody puts Baby in a corner
+1987 | Ronald Reagan | Mr. Gorbachev, tear down this wall!
+1987 | Wall Street | Greed, for lack of a better word, is good
+1988 | George H. W. Bush | Read my lips: no new taxes
+1989 | When Harry Met Sally... | I'll have what she's having
+1991 | Terminator 2 | Hasta la vista, baby
+1992 | A Few Good Men | You can't handle the truth!
+1994 | Forrest Gump | Life was like a box of chocolates
+1995 | Toy Story | To infinity and beyond!
+1996 | Jerry Maguire | Show me the money!
+1997 | Henk Kroes, Elfstedentocht | It giet oan!
+1997 | Titanic | I'm the king of the world!
+1998 | Bill Clinton | I did not have sexual relations with that woman
+1998 | Jack van Gelder, WK voetbal | Dennis Bergkamp! Dennis Bergkamp! Dennis Bergkamp!
+1999 | The Matrix | There is no spoon
+1999 | The Sixth Sense | I see dead people
+2001 | George W. Bush | Either you are with us, or you are with the terrorists
+2001 | Máxima | Een beetje dom
+2001 | Pim Fortuyn | At your service!
+2001 | The Lord of the Rings | You shall not pass!
+2003 | Paul Bremer | Ladies and gentlemen, we got him
+2005 | Steve Jobs | Stay hungry, stay foolish
+2006 | Jan Peter Balkenende | Die VOC-mentaliteit
+2007 | Steve Jobs | Today, Apple is going to reinvent the phone
+2008 | Barack Obama | Yes we can
+2008 | The Dark Knight | Why so serious?
+2011 | Breaking Bad | I am the one who knocks
+2011 | Game of Thrones | Winter is coming
+2011 | Geert Wilders & Mark Rutte | Doe eens normaal, man!
+2015 | Angela Merkel | Wir schaffen das
+2017 | Mark Rutte | Doe normaal of ga weg
+2019 | Greta Thunberg | How dare you!
+2022 | Volodymyr Zelensky | I need ammunition, not a ride

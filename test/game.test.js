@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
-import { fits, Game } from '../server/game.js';
-import { loadSongs, parseSongs } from '../server/songs.js';
+import { fits, Game, SONG_SETS } from '../server/game.js';
+import { loadCards, parseSongs } from '../server/songs.js';
+import { parseInventions, parseQuotes } from '../server/parse-cards.js';
 
-const songs = Array.from({ length: 40 }, (_, i) => ({ id: `s${i}`, year: 1970 + i, artist: `Artist ${i}`, title: `Song ${i}`, group: i % 2 ? 'dutch' : 'international' }));
+const songs = Array.from({ length: 40 }, (_, i) => ({ id: `s${i}`, year: 1970 + i, artist: `Artist ${i}`, title: `Song ${i}`, groups: [i % 2 ? 'dutch' : 'international'] }));
 const right = (game, p) => [...Array(p.timeline.length + 1).keys()].find((gap) => fits(p.timeline, gap, game.state.current.year));
 const wrong = (game, p) => [...Array(p.timeline.length + 1).keys()].find((gap) => !fits(p.timeline, gap, game.state.current.year));
 
@@ -16,11 +16,49 @@ function setup(names, settings = {}) {
   return { game, players };
 }
 
-test('the real song list is valid and has a large Dutch section', () => {
-  const list = loadSongs(fileURLToPath(new URL('../songs.txt', import.meta.url)));
+test('the real lists are valid and every category is large enough', () => {
+  const list = loadCards(new URL('../', import.meta.url));
   assert.ok(list.length > 350);
-  assert.ok(list.filter((s) => s.group === 'dutch').length >= 75);
+  for (const set of SONG_SETS.filter((s) => s !== 'mix')) {
+    assert.ok(list.filter((s) => s.groups.includes(set)).length >= 70, `${set} has too few songs`);
+  }
+  assert.deepEqual([...new Set(list.flatMap((s) => s.groups))].filter((g) => !SONG_SETS.includes(g)), []);
   assert.throws(() => parseSongs('Artist | 1999 | Title'), /line 1/);
+});
+
+test('a song can be in several categories, and the mix leaves out unknown songs', () => {
+  const list = parseSongs('[dutch]\n1973 | A | One\n[rock]\n1973 | A | One\n1980 | B | Two\n[unknown]\n1990 | C | Three');
+  assert.deepEqual(list.map((s) => s.groups), [['dutch', 'rock'], ['rock'], ['unknown']]);
+  const titles = (songSet) => new Game({ songs: list, saved: { songSet } }).available().map((s) => s.title);
+  assert.deepEqual(titles('dutch'), ['One']);
+  assert.deepEqual(titles('rock'), ['One', 'Two']);
+  assert.deepEqual(titles('unknown'), ['Three']);
+  assert.deepEqual(titles('mix'), ['One', 'Two']);
+  assert.throws(() => parseSongs('1973 | A | One\n1974 | A | One'), /line 2.*1973/);
+});
+
+test('inventions and quotes show what to place, but never the answer', () => {
+  const cards = [
+    ...parseInventions(Array.from({ length: 5 }, (_, i) => `${1800 + i} | Inventor ${i} | Thing ${i} | https://example.org/${i}.jpg`).join('\n')),
+    ...parseQuotes(Array.from({ length: 5 }, (_, i) => `${1900 + i} | Speaker ${i} | Words ${i}`).join('\n')),
+  ];
+  assert.throws(() => parseQuotes('Speaker | 1900 | Words'), /quotes.txt line 1/);
+  for (const [songSet, kind] of [['inventions', 'invention'], ['quotes', 'quote']]) {
+    const game = new Game({ songs: cards });
+    const player = game.addPlayer('A');
+    game.configure({ songSet });
+    game.start();
+    game.beginRound();
+    const view = game.playerView(player, () => true);
+    const { current } = game.state;
+    assert.equal(view.kind, kind);
+    assert.equal(view.song, null);
+    assert.deepEqual(view.prompt, kind === 'quote' ? { title: current.title, artist: current.artist } : { title: current.title, picture: current.picture });
+    game.reveal();
+    assert.equal(game.summary(() => true).prompt, null);
+    assert.equal(game.publicSong().year, current.year);
+  }
+  assert.equal(new Game({ songs: cards }).available().length, 0); // never in the mix
 });
 
 test('equal years fit on either side', () => {
@@ -110,8 +148,8 @@ test('song selection is respected, and no song comes back in the same lobby', ()
   const play = (times) => {
     for (let i = 0; i < times; i++) {
       game.beginRound();
-      const { id, group } = game.state.current;
-      assert.equal(group, 'dutch');
+      const { id, groups } = game.state.current;
+      assert.deepEqual(groups, ['dutch']);
       assert.ok(!seen.has(id));
       seen.add(id);
       game.skipSong();

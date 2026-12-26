@@ -62,6 +62,13 @@ If someone stays away, use *Reveal now* or *Menu > Skip this turn*.
 
 `songs.txt` holds the songs, one per line: `year | artist | title`. Separate several artists with a semicolon: `1981 | Queen; David Bowie | Under Pressure`. The first one must match the artist on Spotify exactly, so covers and tribute bands are not picked. Years are when a song first came out. Songs that cannot be found on Spotify are skipped and listed in the server window. Restart after editing.
 
+The headers `[international]`, `[dutch]`, `[rock]`, `[urban]`, `[summer]`, `[foute]` and `[unknown]` are the choices under *Songs* in the lobby. List a song under several headers to put it in several categories, with the same year each time. *Mix* uses every song except those listed only under `[unknown]`.
+
+Two categories work without music and without Spotify:
+
+- **Inventions** come from `inventions.txt`: `year | inventor | invention | picture`. The pictures load from Wikimedia Commons, so every device needs internet to see them. The source and license of a picture are on its Wikimedia Commons page.
+- **Uitspraken** come from `quotes.txt`: `year | who said it | quote`.
+
 ## Good to know
 
 - Spotify's developer policy does not allow games made with its API, so keep this private and do not publish it. All Spotify code is in `server/spotify.js`, so another music source can replace it.

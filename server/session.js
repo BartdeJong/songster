@@ -119,6 +119,7 @@ export function createSession({ songs, store, music, pingMs = 8000, awayMs = 25_
   async function playNextSong() {
     if (game.state.phase !== 'ready') throw new UserError('Not ready for a new song.', 409);
     if (busy) throw new UserError('The song is already starting…', 409);
+    if (game.kind() !== 'song') return game.beginRound(); // nothing to look up or play
     busy = true;
     broadcast();
     try {
@@ -159,12 +160,14 @@ export function createSession({ songs, store, music, pingMs = 8000, awayMs = 25_
 
   /** Looks up the next song during the reveal, so it starts without a delay. */
   async function preload() {
-    if (!music.status().connected || !game.hasSongs()) return;
+    if (game.kind() !== 'song' || !music.status().connected || !game.hasSongs()) return;
     const song = game.peek();
     if (!(await music.find(song))) game.discard(song);
   }
 
   // ---- actions ----
+
+  const requireMusic = () => { if (game.kind() !== 'song') throw new UserError('There is no music in this category.', 409); };
 
   const hostActions = {
     configure: (body) => game.configure(body),
@@ -179,9 +182,11 @@ export function createSession({ songs, store, music, pingMs = 8000, awayMs = 25_
     },
     start: () => {
       const { connected, device } = music.status();
-      if (!connected) throw new UserError('Connect Spotify first, on the setup page.', 409);
-      if (!device) throw new UserError('Choose where the music should play first.', 409);
+      const needsMusic = game.kind() === 'song';
+      if (needsMusic && !connected) throw new UserError('Connect Spotify first, on the setup page.', 409);
+      if (needsMusic && !device) throw new UserError('Choose where the music should play first.', 409);
       game.start();
+      if (!needsMusic) quietly(pauseMusic()); // the last song of the previous game
       quietly(preload());
     },
     play: playNextSong,
@@ -200,12 +205,14 @@ export function createSession({ songs, store, music, pingMs = 8000, awayMs = 25_
     },
     pause: pauseMusic,
     resume: async () => {
+      requireMusic();
       if (songIsOver()) return hostActions.replay();
       await music.resume();
       playing = true;
       stopAfter(remaining);
     },
     replay: async () => {
+      requireMusic();
       const { current } = game.state;
       if (!current) throw new UserError('No song is playing.');
       const track = await music.find(current);

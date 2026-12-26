@@ -10,7 +10,11 @@ export class UserError extends Error {
 
 export const COLORS = ['#ff8a3d', '#6fd3b5', '#ffd35c', '#8fb8ff', '#ff9fb2', '#b9e36b', '#d3a6ff', '#5fd0e6', '#e8b07a', '#f27d6b'];
 export const MODES = ['turns', 'everyone'];
-export const SONG_SETS = ['mix', 'international', 'dutch'];
+export const SONG_SETS = ['mix', 'international', 'dutch', 'rock', 'urban', 'summer', 'foute', 'unknown', 'inventions', 'quotes'];
+/** These are played without music: a picture or a text is shown instead. */
+const SILENT_SETS = { inventions: 'invention', quotes: 'quote' };
+/** The mix has every song, except those that are only listed as unknown. Inventions and quotes are never mixed in. */
+const inSet = (song, set) => (set === 'mix' ? !song.kind && song.groups.some((group) => group !== 'unknown') : song.groups.includes(set));
 const MAX_PLAYERS = 10;
 
 const token = () => randomToken(18);
@@ -147,7 +151,7 @@ export class Game {
     s.current = null;
     s.unplayable = [];
     if (this.available().length <= s.players.length) {
-      throw new UserError(s.played.length ? 'Almost every song has been played in this lobby. Choose other songs, or use Menu > Allow all songs again.' : 'There are not enough songs. Add more to songs.txt.', 409);
+      throw new UserError(s.played.length ? 'Almost every song has been played in this lobby. Choose other songs, or use Menu > Allow all songs again.' : 'There are not enough cards in this category.', 409);
     }
     s.winners = [];
     s.turnMoved = false;
@@ -191,6 +195,11 @@ export class Game {
     this.state.played = [];
   }
 
+  /** 'song', 'invention' or 'quote'. */
+  kind() {
+    return SILENT_SETS[this.state.songSet] ?? 'song';
+  }
+
   hasSongs() {
     return this.state.deck.length > 0 || this.available().length > 0;
   }
@@ -200,13 +209,13 @@ export class Game {
     const s = this.state;
     const used = new Set([...s.players.flatMap((p) => p.timeline), ...s.deck, ...(s.current ? [s.current] : [])].map((c) => c.id));
     for (const id of [...s.played, ...(s.unplayable ?? [])]) used.add(id);
-    return this.songs.filter((song) => (s.songSet === 'mix' || song.group === s.songSet) && !used.has(song.id));
+    return this.songs.filter((song) => inSet(song, s.songSet) && !used.has(song.id));
   }
 
   /** Shuffles the available songs in below whatever is still in the deck. */
   refill() {
     const pool = this.available();
-    if (!pool.length) throw new UserError('There are no songs left. Add more to songs.txt or start a new game.');
+    if (!pool.length) throw new UserError('There are no cards left. Start a new game.');
     for (let i = pool.length - 1; i > 0; i--) {
       const j = this.random(i + 1);
       [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -325,15 +334,23 @@ export class Game {
   publicSong() {
     const { phase, current } = this.state;
     if (!current || !['reveal', 'finished'].includes(phase)) return null;
-    const { year, artist, title } = current;
-    return { year, artist, title };
+    const { year, artist, title, picture } = current;
+    return { year, artist, title, ...(picture && { picture }) };
+  }
+
+  /** What there is to see instead of hear while placing. Never the year, and not who invented it. */
+  prompt() {
+    const { phase, current } = this.state;
+    if (phase !== 'listening' || !current?.kind) return null;
+    const { kind, title, artist, picture } = current;
+    return kind === 'quote' ? { title, artist } : { title, picture };
   }
 
   summary(isConnected) {
     const s = this.state;
     return {
       phase: s.phase, mode: s.mode, songSet: s.songSet, target: s.target, round: s.round,
-      turnId: s.turnId, winners: s.winners, song: this.publicSong(), maxPlay: s.maxPlay,
+      turnId: s.turnId, winners: s.winners, song: this.publicSong(), kind: this.kind(), prompt: this.prompt(), maxPlay: s.maxPlay,
       played: s.played.length, phonesOnly: s.phonesOnly === true,
       players: s.players.map((p) => ({
         id: p.id, name: p.name, color: p.color, count: p.timeline.length,

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fits, Game, UserError } from '../server/game.js';
 
-const makeSongs = (n) => Array.from({ length: n }, (_, i) => ({ id: `s${i}`, year: 1960 + (i * 7) % 60, artist: `Artist ${i}`, title: `Song ${i}`, group: i % 3 ? 'international' : 'dutch' }));
+const makeSongs = (n) => Array.from({ length: n }, (_, i) => ({ id: `s${i}`, year: 1960 + (i * 7) % 60, artist: `Artist ${i}`, title: `Song ${i}`, groups: [i % 3 ? 'international' : 'dutch'] }));
 const sorted = (cards) => cards.every((c, i) => !i || cards[i - 1].year <= c.year);
 const right = (game, p) => [...Array(p.timeline.length + 1).keys()].find((gap) => fits(p.timeline, gap, game.state.current.year));
 

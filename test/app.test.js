@@ -5,7 +5,7 @@ import { UserError } from '../server/game.js';
 import { SilentMusic } from '../server/spotify.js';
 import { MemoryStore } from '../server/store.js';
 
-const songs = Array.from({ length: 40 }, (_, i) => ({ id: `s${i}`, year: 1970 + i, artist: `Artist ${i}`, title: `Song ${i}`, group: 'international' }));
+const songs = Array.from({ length: 40 }, (_, i) => ({ id: `s${i}`, year: 1970 + i, artist: `Artist ${i}`, title: `Song ${i}`, groups: ['international'] }));
 const cleanup = [];
 afterEach(async () => { for (const stop of cleanup.splice(0)) await stop(); });
 

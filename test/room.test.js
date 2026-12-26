@@ -6,7 +6,7 @@ import { SilentMusic } from '../server/spotify.js';
 import { MemoryStore } from '../server/store.js';
 import { serve } from '../web/room.js';
 
-const songs = Array.from({ length: 40 }, (_, i) => ({ id: `s${i}`, year: 1970 + i, artist: `Artist ${i}`, title: `Song ${i}`, group: 'international' }));
+const songs = Array.from({ length: 40 }, (_, i) => ({ id: `s${i}`, year: 1970 + i, artist: `Artist ${i}`, title: `Song ${i}`, groups: ['international'] }));
 const cleanup = [];
 afterEach(() => { for (const stop of cleanup.splice(0)) stop(); });
 
@@ -92,4 +92,23 @@ test('with only phones the host plays along and everyone gets the scores', async
   await host('play');
   assert.equal(ann.views.at(-1).song, null);
   assert.doesNotMatch(JSON.stringify(ann.views.at(-1)), new RegExp(session.game.state.current.title + '"')); // no spoilers
+});
+
+test('a category without music needs no Spotify and plays nothing', async () => {
+  const quotes = Array.from({ length: 10 }, (_, i) => ({ id: `q${i}`, kind: 'quote', year: 1950 + i, artist: `A${i}`, title: `Q${i}`, groups: ['quotes'] }));
+  const music = new SilentMusic();
+  music.status = () => ({ configured: false, connected: false, device: null });
+  const session = createSession({ songs: quotes, store: new MemoryStore(), music });
+  cleanup.push(session.close);
+  const host = (action, body = {}) => session.post(`/api/host/${action}`, { 'x-key': session.config.hostKey }, body);
+  await host('configure', { songSet: 'quotes' });
+  await host('join', { name: 'A' });
+  await host('start');
+  await host('play');
+  assert.equal(session.game.state.phase, 'listening');
+  await assert.rejects(host('replay'), /no music/);
+  await host('reveal');
+  await host('next', { round: 1 });
+  assert.equal(session.game.state.round, 2);
+  assert.deepEqual(music.log, []);
 });

@@ -1,5 +1,5 @@
 import { followWinner } from './celebrate.js';
-import { dialog, dot, h, songCard, spotLabel, toast } from './common.js';
+import { answerCard, dialog, dot, h, promptCard, songCard, spotLabel, toast, WORDS } from './common.js';
 import { createPhone, scores } from './phone.js';
 import { live, qr, readHostKey, request, setupLink } from './transport.js';
 
@@ -80,7 +80,7 @@ function showMenu() {
     if ((!question || confirm(question)) && await act(action, body)) el.close();
   } }, label);
   const el = dialog('Game menu', h('div', { class: 'list' },
-    phase === 'listening' && item('Skip this song', 'skipSong'),
+    phase === 'listening' && item(`Skip this ${state.kind}`, 'skipSong'),
     ['ready', 'listening'].includes(phase) && state.mode === 'turns' && item('Skip this turn', 'skipTurn'),
     phase !== 'lobby' && !state.phonesOnly && item(state.showAll ? "Show one player's cards" : "Show everyone's cards", 'showAll', null, '', { showAll: !state.showAll }),
     phase !== 'lobby' && !state.seat && h('button', { onclick: () => { el.close(); joinHere(); } }, `Play on ${here()}`),
@@ -104,19 +104,33 @@ const joinCode = () => h('div', { class: 'join' }, h('h1', {}, 'Scan to join'), 
   h('p', { class: 'muted' }, joinUrl.replace(/^https?:\/\//, '')));
 
 function startButton() {
-  if (!state.music.connected) {
+  const needsMusic = state.kind === 'song';
+  if (needsMusic && !state.music.connected) {
     return setupLink ? h('a', { class: 'button primary big', href: setupLink }, 'Connect Spotify') : h('p', {}, 'Spotify is not connected yet. Open the setup page on the PC.');
   }
-  if (!state.music.device) return h('button', { class: 'primary big', onclick: chooseDevice }, 'Choose music device');
+  if (needsMusic && !state.music.device) return h('button', { class: 'primary big', onclick: chooseDevice }, 'Choose music device');
   if (state.phonesOnly && !state.seat) return h('button', { class: 'primary big', onclick: joinHere }, 'Enter your name');
   return h('button', { class: 'primary big', disabled: !state.players.length, onclick: () => act('start') }, state.players.length ? 'Start the game' : 'Waiting for players');
 }
 
+const CATEGORIES = [
+  ['With music', [['mix', 'Mix'], ['international', 'International'], ['dutch', 'Dutch'], ['rock', 'Rock'], ['urban', 'Urban & hip-hop'],
+    ['summer', 'Summer hits'], ['foute', 'Foute uur'], ['unknown', 'Unknown songs']]],
+  ['Without music', [['inventions', 'Inventions'], ['quotes', 'Uitspraken']]],
+];
+const categoryName = () => CATEGORIES.flatMap(([, list]) => list).find(([value]) => value === state.songSet)[1];
+
+function chooseCategory() {
+  const el = dialog('Category', CATEGORIES.map(([title, list]) => [h('p', { class: 'muted' }, title),
+    h('div', { class: 'categories' }, list.map(([value, text]) => h('button', { 'aria-pressed': String(state.songSet === value),
+      onclick: async () => { if (await act('configure', { songSet: value })) el.close(); } }, text)))]));
+}
+
 const gameOptions = () => [
   options('How to play', 'mode', [['turns', 'Take turns'], ['everyone', 'All at once']]),
-  options('Songs', 'songSet', [['mix', 'Mix'], ['international', 'International'], ['dutch', 'Dutch']]),
+  h('div', {}, h('b', {}, 'Category'), h('div', { class: 'options' }, h('button', { onclick: chooseCategory }, `${categoryName()} ▾`))),
   options('Cards to win', 'target', [[5, '5'], [8, '8'], [10, '10'], [15, '15']]),
-  options('Maximum play time', 'maxPlay', [[20, '20 s'], [30, '30 s'], [60, '60 s'], [0, 'Full']]),
+  state.kind === 'song' && options('Maximum play time', 'maxPlay', [[20, '20 s'], [30, '30 s'], [60, '60 s'], [0, 'Full']]),
 ];
 const lobby = () => h('div', { class: 'lobby-grid' },
   joinCode(),
@@ -126,9 +140,9 @@ const lobby = () => h('div', { class: 'lobby-grid' },
 
 // ---- buttons that run a round ----
 
-const playButton = () => h('button', { class: 'primary big', disabled: state.music.busy, onclick: () => act('play') }, state.music.busy ? 'Starting…' : 'Play the song');
-const songButtons = () => [
-  state.music.playing ? button('Pause', 'pause') : !state.music.over && button('Resume', 'resume'), button(state.phonesOnly ? 'Restart song' : 'Play from the start', 'replay'), button('Reveal now', 'reveal')];
+const playButton = () => h('button', { class: 'primary big', disabled: state.music.busy, onclick: () => act('play') }, state.music.busy ? 'Starting…' : WORDS[state.kind].play);
+const songButtons = () => (state.kind !== 'song' ? [button('Reveal now', 'reveal')] : [
+  state.music.playing ? button('Pause', 'pause') : !state.music.over && button('Resume', 'resume'), button(state.phonesOnly ? 'Restart song' : 'Play from the start', 'replay'), button('Reveal now', 'reveal')]);
 const nextButton = () => (state.music.busy ? h('button', { class: 'primary big', disabled: true }, 'Starting…')
   : button('Next', 'next', 'primary big', { round: state.round }));
 const pauseButton = () => state.music.playing && button('Pause', 'pause');
@@ -277,7 +291,7 @@ function stage() {
   }
   if (phase === 'listening') {
     const waiting = state.players.filter((p) => !p.locked);
-    return [h('div', { class: `bars ${music.playing ? 'on' : ''}`, 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map(() => h('i'))),
+    return [promptCard(state.prompt) ?? h('div', { class: `bars ${music.playing ? 'on' : ''}`, 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map(() => h('i'))),
       h('h1', {}, !turns ? 'Where does it go?' : active === me ? `${me.name}, where does it go?` : `Where does ${active?.name} put it?`),
       !turns && !state.showAll && h('p', { class: 'muted' }, waitingFor(waiting)),
       h('div', { class: 'actions' }, songButtons()),
@@ -286,7 +300,7 @@ function stage() {
   const right = state.players.filter((p) => p.result === 'correct').map((p) => p.name);
   const verdict = turns ? { correct: `${active?.name} got it!`, wrong: `Not quite, ${active?.name}`, missed: 'No answer this time' }[active?.result] ?? 'The answer'
     : right.length ? `${right.join(', ')} got it!` : 'Nobody got it';
-  return [h('h1', {}, verdict), songCard(song, 'answer'),
+  return [h('h1', {}, verdict), h('div', { class: 'solution' }, answerCard(song, 'answer')),
     h('div', { class: 'actions' }, pauseButton(), nextButton()),
     cards(turns ? active : me)];
 }

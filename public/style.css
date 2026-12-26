@@ -1,7 +1,7 @@
 :root {
   --bg: #12302b; --panel: #1b4039; --line: #2f5a51; --cream: #f6efdf; --ink: #1d2a26; --muted: #a9c4bb;
   --accent: #ff8a3d; --good: #7fdc9f; --bad: #ff8577;
-  --era-5: #c98b5b; --era-6: #e0a526; --era-7: #d9652b; --era-8: #c2478f; --era-9: #6b5fc7; --era-0: #2f86b8; --era-1: #1f9a7a; --era-2: #cf4452;
+  --era-5: #c98b5b; --era-6: #e0a526; --era-7: #d9652b; --era-8: #c2478f; --era-9: #6b5fc7; --era-0: #2f86b8; --era-1: #1f9a7a; --era-2: #cf4452; --era-3: #6f8f2f; --era-4: #8a6a4f;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -37,6 +37,19 @@ input, select { width: 100%; border: 2px solid var(--line); background: #0d2521;
 .card .what { min-width: 0; line-height: 1.25; }
 .card .what b, .card .what span { display: block; overflow-wrap: anywhere; }
 .card .what span { font-size: 15px; color: #56645f; }
+/* inventions and quotes: what to place, instead of music */
+.prompt { display: grid; justify-items: center; gap: 6px; margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--cream); color: var(--ink); text-align: center; }
+.prompt b { font-size: 22px; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
+.prompt span { color: #56645f; }
+.picture { display: block; max-width: 100%; height: 170px; object-fit: contain; border-radius: 10px; background: #fff; }
+.status > .picture { margin: 12px auto 0; }
+.stage .prompt { margin: 0; padding: 14px 28px; border-radius: 24px; }
+.stage .prompt b { font-size: clamp(26px, 3.4vw, 44px); } .stage .prompt span { font-size: 24px; }
+.stage .picture { height: min(20vh, 200px); }
+.stage .prompt + h1 { font-size: clamp(28px, 3.2vw, 44px); }
+.stage .solution { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.stage .solution .picture { height: min(18vh, 170px); max-width: 40%; }
+.all .stage .picture { height: 15vh; } .all .stage .prompt { padding: 8px 20px; } .all .stage .prompt b { font-size: 28px; }
 .card.new { box-shadow: 0 0 0 4px var(--good); }
 
 .dot { flex: none; display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--color); }
@@ -122,7 +135,9 @@ dialog .timeline { margin-top: 16px; }
 .settings b { font-size: 20px; }
 .options { display: flex; gap: 6px; margin-top: 3px; }
 .host .options button { flex: 1; min-height: 50px; padding: 4px 6px; font-size: 20px; line-height: 1.1; }
-.options button[aria-pressed=true] { background: var(--cream); color: var(--ink); }
+.categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 6px 0 14px; }
+.categories button { padding: 8px; }
+.options button[aria-pressed=true], .categories button[aria-pressed=true] { background: var(--cream); color: var(--ink); }
 .stage .cards { flex: 1 1 0; min-height: 0; width: 100%; display: grid; gap: 10px; justify-content: center; align-content: center; padding: 0; }
 .cards .card { min-width: 0; min-height: 0; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px; padding: 15px 6px 6px 9px; text-align: left; }
 .cards .card::before { inset: 0 0 auto; width: auto; height: 8px; }

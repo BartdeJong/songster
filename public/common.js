@@ -125,6 +125,22 @@ export const songCard = (song, extra = '') => h('div', { class: `card ${extra}`,
   h('div', { class: 'year' }, String(song.year)),
   h('div', { class: 'what' }, h('b', {}, song.title), h('span', {}, song.artist)));
 
+const picture = (url) => url && h('img', { class: 'picture', src: url, alt: '', referrerpolicy: 'no-referrer', onerror: (event) => event.target.remove() });
+
+/** The answer: the card, and the picture if there is one. */
+export const answerCard = (song, extra = '') => [picture(song.picture), songCard(song, extra)];
+
+/** The invention or quote to place, for categories without music. */
+export const promptCard = (prompt) => prompt && h('div', { class: 'prompt' }, picture(prompt.picture),
+  h('b', {}, prompt.artist ? `“${prompt.title}”` : prompt.title), prompt.artist && h('span', {}, prompt.artist));
+
+/** The words that differ between songs, inventions and quotes. */
+export const WORDS = {
+  song: { play: 'Play the song', ready: 'Start the song when everyone is quiet.', starts: 'The next song starts on', others: 'Listen along!', ask: 'When did this song come out?' },
+  invention: { play: 'Show the invention', ready: 'Show the invention when everyone is ready.', starts: 'The next invention starts on', others: 'Think along!', ask: 'When was this invented?' },
+  quote: { play: 'Show the quote', ready: 'Show the quote when everyone is ready.', starts: 'The next quote starts on', others: 'Think along!', ask: 'What year is this quote from?' },
+};
+
 /** Describes a spot on a timeline: 0 is before the first card. */
 export function spotLabel(timeline, gap) {
   const before = timeline[gap - 1]?.year;

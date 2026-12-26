@@ -1,0 +1,118 @@
+# One invention per line:  year | inventor | invention | picture
+# The year is when it was invented, shown or first sold. For early inventions, sources can differ by a few years.
+# Pictures come from Wikimedia Commons and load from the internet while playing. Without internet only the name is shown.
+# Lines starting with # are ignored. Restart the server after editing.
+
+1608 | Hans Lipperhey | Telescope | https://upload.wikimedia.org/wikipedia/commons/7/71/Zeiss2.jpg
+1656 | Christiaan Huygens | Pendulum clock | https://upload.wikimedia.org/wikipedia/commons/8/8c/Galileo_Pendulum_Clock.jpg
+1712 | Thomas Newcomen | Steam engine | https://upload.wikimedia.org/wikipedia/commons/1/16/Newcomen_atmospheric_engine_animation.gif
+1752 | Benjamin Franklin | Lightning rod | https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Lightning-rod-diagram.svg/500px-Lightning-rod-diagram.svg.png
+1783 | The Montgolfier brothers | Hot air balloon | https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/2006_Ojiya_balloon_festival_011.jpg/500px-2006_Ojiya_balloon_festival_011.jpg
+1796 | Edward Jenner | Smallpox vaccine | https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Smallpox_vaccine.jpg/500px-Smallpox_vaccine.jpg
+1800 | Alessandro Volta | Electric battery | https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Voltaic_pile.svg/500px-Voltaic_pile.svg.png
+1804 | Richard Trevithick | Steam locomotive | https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Number_4468_Mallard_in_York.jpg/500px-Number_4468_Mallard_in_York.jpg
+1816 | René Laennec | Stethoscope | https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Stethoscope-2.png/500px-Stethoscope-2.png
+1824 | Louis Braille | Braille | https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Reading_Braille.jpg/500px-Reading_Braille.jpg
+1826 | John Walker | Friction match | https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Friction_d%27une_allumette.jpg/500px-Friction_d%27une_allumette.jpg
+1830 | Edwin Budding | Lawn mower | https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Lawn_Mowing_DVIDS119604.jpg/500px-Lawn_Mowing_DVIDS119604.jpg
+1839 | Louis Daguerre | Daguerreotype photo | https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Louis_Daguerre_2.jpg/500px-Louis_Daguerre_2.jpg
+1846 | Adolphe Sax | Saxophone | https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Eight_saxophone_sizes_smaller.png/500px-Eight_saxophone_sizes_smaller.png
+1849 | Walter Hunt | Safety pin | https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Safety_Pin.jpg/500px-Safety_Pin.jpg
+1863 | London | Underground railway | https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Underground.svg/500px-Underground.svg.png
+1867 | Alfred Nobel | Dynamite | https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Inserting_dynamite_into_hole.jpg/500px-Inserting_dynamite_into_hole.jpg
+1873 | Levi Strauss & Jacob Davis | Blue jeans | https://upload.wikimedia.org/wikipedia/commons/5/5a/Jeans.jpg
+1876 | Alexander Graham Bell | Telephone | https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Telefon_BW_2012-02-18_13-44-32.JPG/500px-Telefon_BW_2012-02-18_13-44-32.JPG
+1877 | Thomas Edison | Phonograph | https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Edison_and_phonograph_edit1.jpg/500px-Edison_and_phonograph_edit1.jpg
+1879 | Thomas Edison | Light bulb | https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Gluehlampe_01_KMJ.png/500px-Gluehlampe_01_KMJ.png
+1886 | Karl Benz | Car | https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Benz_Patent-Motorwagen_Nr_2.jpg/500px-Benz_Patent-Motorwagen_Nr_2.jpg
+1886 | John Pemberton | Coca-Cola | https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Coca_Cola_Flasche_-_Original_Taste.jpg/500px-Coca_Cola_Flasche_-_Original_Taste.jpg
+1893 | George Ferris | Ferris wheel | https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Ain_Dubai_View.jpg/500px-Ain_Dubai_View.jpg
+1895 | Wilhelm Röntgen | X-ray photo | https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Xraymachine.JPG/500px-Xraymachine.JPG
+1895 | The Lumière brothers | Cinematograph | https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Institut_Lumi%C3%A8re_-_CINEMATOGRAPHE_Camera.jpg/500px-Institut_Lumi%C3%A8re_-_CINEMATOGRAPHE_Camera.jpg
+1897 | Felix Hoffmann, Bayer | Aspirin | https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Regular_strength_enteric_coated_aspirin_tablets.jpg/500px-Regular_strength_enteric_coated_aspirin_tablets.jpg
+1901 | Hubert Cecil Booth | Vacuum cleaner | https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Numatic_Henry_vacuum_cleaner_%283308986870%29_%28cropped%29.jpg/500px-Numatic_Henry_vacuum_cleaner_%283308986870%29_%28cropped%29.jpg
+1902 | Willis Carrier | Air conditioning | https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/MITSUBISHI_ELECTRIC_WINDOW_TYPE_AIR_CONDITIONER_OUTDOOR_UNIT.jpg/500px-MITSUBISHI_ELECTRIC_WINDOW_TYPE_AIR_CONDITIONER_OUTDOOR_UNIT.jpg
+1902 | Morris Michtom & Richard Steiff | Teddy bear | https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Teddy_bear_early_1900s_-_Smithsonian_Museum_of_Natural_History.jpg/500px-Teddy_bear_early_1900s_-_Smithsonian_Museum_of_Natural_History.jpg
+1903 | The Wright brothers | Airplane | https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/First_flight2.jpg/500px-First_flight2.jpg
+1907 | Leo Baekeland | Bakelite | https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/WesternElectric302.jpg/500px-WesternElectric302.jpg
+1908 | Henry Ford | Ford Model T | https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/1925_Ford_Model_T_touring.jpg/500px-1925_Ford_Model_T_touring.jpg
+1913 | Arthur Wynne | Crossword puzzle | https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/CrosswordUSA.svg/500px-CrosswordUSA.svg.png
+1916 | British Army | Tank | https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/British_Mark_I_male_tank_Somme_25_September_1916.jpg/500px-British_Mark_I_male_tank_Somme_25_September_1916.jpg
+1921 | John Larson | Lie detector | https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Administration_of_Polygraph_%28cropped%29.jpg/500px-Administration_of_Polygraph_%28cropped%29.jpg
+1926 | John Logie Baird | Television | https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Science_and_Invention_Television_1928.jpg/500px-Science_and_Invention_Television_1928.jpg
+1928 | Alexander Fleming | Penicillin | https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Penicillium_notatum.jpg/500px-Penicillium_notatum.jpg
+1928 | Otto Rohwedder | Sliced bread | https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Fresh_made_bread_05.jpg/500px-Fresh_made_bread_05.jpg
+1928 | Walter Diemer | Bubble gum | https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Blowing_bubble_gum.jpg/500px-Blowing_bubble_gum.jpg
+1931 | Ernst Ruska & Max Knoll | Electron microscope | https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/TITAN.jpg/500px-TITAN.jpg
+1935 | Wallace Carothers | Nylon | https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Nylon_stockings.jpg/500px-Nylon_stockings.jpg
+1935 | Parker Brothers | Monopoly | https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Monopoly_board_on_white_bg.jpg/500px-Monopoly_board_on_white_bg.jpg
+1935 | Carl Magee | Parking meter | https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Parking_Meter_Front.JPG/500px-Parking_Meter_Front.JPG
+1937 | Sylvan Goldman | Shopping cart | https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Frau_mit_Einkaufswagen_%2837939692236%29.jpg/500px-Frau_mit_Einkaufswagen_%2837939692236%29.jpg
+1938 | László Bíró | Ballpoint pen | https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/03-BICcristal2008-03-26.jpg/500px-03-BICcristal2008-03-26.jpg
+1938 | Roy Plunkett | Teflon | https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Sarten_teflon.JPG/500px-Sarten_teflon.JPG
+1939 | Igor Sikorsky | Modern helicopter | https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Igor_Sikorsky_300.jpg/500px-Igor_Sikorsky_300.jpg
+1942 | Enrico Fermi | Nuclear reactor | https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Stagg_Field_reactor.jpg/500px-Stagg_Field_reactor.jpg
+1945 | Percy Spencer | Microwave oven | https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Panasonic_NN-SD69LS_20220410.jpg/500px-Panasonic_NN-SD69LS_20220410.jpg
+1946 | Louis Réard | Bikini | https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Three_Girls_Surfers_Paradise_in_bikinis.jpg/500px-Three_Girls_Surfers_Paradise_in_bikinis.jpg
+1947 | Bell Labs | Transistor | https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Transbauformen.jpg/500px-Transbauformen.jpg
+1950 | Diners Club | Credit card | https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Credit-cards.jpg/500px-Credit-cards.jpg
+1952 | Woodland & Silver | Barcode | https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/UPC-A-036000291452.svg/500px-UPC-A-036000291452.svg.png
+1954 | Bell Labs | Solar panel | https://upload.wikimedia.org/wikipedia/commons/9/90/Solar_cell.png
+1955 | Jonas Salk | Polio vaccine | https://upload.wikimedia.org/wikipedia/commons/2/20/Poliodrops.jpg
+1956 | IBM | Hard disk drive | https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/ST3320620AS.jpg/500px-ST3320620AS.jpg
+1957 | Soviet Union | Satellite Sputnik 1 | https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/%D0%9F%D0%B5%D1%80%D0%B2%D1%8B%D0%B9_%D0%B2_%D0%BC%D0%B8%D1%80%D0%B5_%D0%B8%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D1%81%D0%BF%D1%83%D1%82%D0%BD%D0%B8%D0%BA_%D0%97%D0%B5%D0%BC%D0%BB%D0%B8.jpg/500px-%D0%9F%D0%B5%D1%80%D0%B2%D1%8B%D0%B9_%D0%B2_%D0%BC%D0%B8%D1%80%D0%B5_%D0%B8%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D1%81%D0%BF%D1%83%D1%82%D0%BD%D0%B8%D0%BA_%D0%97%D0%B5%D0%BC%D0%BB%D0%B8.jpg
+1957 | Fielding & Chavannes | Bubble wrap | https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Bubble_Wrap.jpg/500px-Bubble_Wrap.jpg
+1958 | LEGO | LEGO brick | https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Red_lego_brick.png/500px-Red_lego_brick.png
+1958 | Rune Elmqvist | Implanted pacemaker | https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/St_Jude_Medical_pacemaker_with_ruler.jpg/500px-St_Jude_Medical_pacemaker_with_ruler.jpg
+1959 | Nils Bohlin, Volvo | Three-point seat belt | https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Female_driver_buckling_seatbelt.jpg/500px-Female_driver_buckling_seatbelt.jpg
+1959 | Ruth Handler, Mattel | Barbie | https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Barbie_Doll_Display_at_Barbie_Expo_Les_Cours_Mont-Royal.jpg/500px-Barbie_Doll_Display_at_Barbie_Expo_Les_Cours_Mont-Royal.jpg
+1960 | Theodore Maiman | Laser | https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Laser_Pointers.jpg/500px-Laser_Pointers.jpg
+1963 | Lou Ottens, Philips | Cassette tape | https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Compactcassette.jpg/500px-Compactcassette.jpg
+1963 | Edward Craven Walker | Lava lamp | https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Lava_lamps_%2816136876840%29.jpg/500px-Lava_lamps_%2816136876840%29.jpg
+1964 | Douglas Engelbart | Computer mouse | https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/3-Tasten-Maus_Microsoft.jpg/500px-3-Tasten-Maus_Microsoft.jpg
+1965 | Stephanie Kwolek | Kevlar | https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/MultiCam_IOTV.jpg/500px-MultiCam_IOTV.jpg
+1967 | John Shepherd-Barron | Cash machine (ATM) | https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Fr%C3%BCher_Bankautomat_von_Nixdorf.jpg/500px-Fr%C3%BCher_Bankautomat_von_Nixdorf.jpg
+1969 | NASA & Grumman | Moon lander | https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Apollo_14_Lunar_Module_%28LM%29_on_the_moon.jpg/500px-Apollo_14_Lunar_Module_%28LM%29_on_the_moon.jpg
+1971 | Ray Tomlinson | E-mail between computers | https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Evolution_36_mail.png/500px-Evolution_36_mail.png
+1971 | Intel | Microprocessor | https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Intel_C4004.jpg/500px-Intel_C4004.jpg
+1972 | Atari | Pong | https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Signed_Pong_Cabinet.jpg/500px-Signed_Pong_Cabinet.jpg
+1973 | Martin Cooper, Motorola | Handheld mobile phone | https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Motorola_DynaTAC_8000X.png/500px-Motorola_DynaTAC_8000X.png
+1974 | Ernő Rubik | Rubik's Cube | https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Rubiks_cube_solved.jpg/500px-Rubiks_cube_solved.jpg
+1975 | Steven Sasson, Kodak | Digital camera | https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Canon_PowerShot_A95_-_front_and_back.jpg/500px-Canon_PowerShot_A95_-_front_and_back.jpg
+1977 | Apple | Apple II computer | https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Apple_II_typical_configuration_1977.png/500px-Apple_II_typical_configuration_1977.png
+1979 | Sony | Walkman | https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Walkman_TPS-L2.jpg/500px-Walkman_TPS-L2.jpg
+1980 | 3M | Post-it Note | https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Post-it-2020.svg/500px-Post-it-2020.svg.png
+1980 | Namco | Pac-Man | https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Pac-Man_arcade_machine%2C_De_Notaris_Schaijk.jpg/500px-Pac-Man_arcade_machine%2C_De_Notaris_Schaijk.jpg
+1981 | IBM | IBM PC | https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Compaq_portable.jpg/500px-Compaq_portable.jpg
+1981 | NASA | Space Shuttle | https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/STS120LaunchHiRes-edit1.jpg/500px-STS120LaunchHiRes-edit1.jpg
+1982 | Philips & Sony | Compact disc player | https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Lettore_CD_Sony_CDP-101_-_Museo_della_Scienza_e_della_Tecnologia_Leonardo_da_Vinci.jpg/500px-Lettore_CD_Sony_CDP-101_-_Museo_della_Scienza_e_della_Tecnologia_Leonardo_da_Vinci.jpg
+1984 | Apple | Macintosh | https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Computer_macintosh_128k%2C_1984_%28all_about_Apple_onlus%29.jpg/500px-Computer_macintosh_128k%2C_1984_%28all_about_Apple_onlus%29.jpg
+1984 | Alexey Pajitnov | Tetris | https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Tetris_logo_2019.svg/500px-Tetris_logo_2019.svg.png
+1989 | Tim Berners-Lee | World Wide Web | https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Tim_Berners-Lee_at_the_2025_Web_Summit_%28Cropped%29.jpg/500px-Tim_Berners-Lee_at_the_2025_Web_Summit_%28Cropped%29.jpg
+1989 | Nintendo | Game Boy | https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Game-Boy-FL.png/500px-Game-Boy-FL.png
+1990 | NASA & ESA | Hubble Space Telescope | https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Hubble_2009_close-up_2.jpg/500px-Hubble_2009_close-up_2.jpg
+1992 | Neil Papworth | SMS text message | https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Party_SMS.jpg/500px-Party_SMS.jpg
+1994 | Sony | PlayStation | https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/PlayStation-SCPH-1000-with-Controller.jpg/500px-PlayStation-SCPH-1000-with-Controller.jpg
+1996 | Roslin Institute | Cloned sheep Dolly | https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Flock_of_sheep.jpg/500px-Flock_of_sheep.jpg
+1996 | Bandai | Tamagotchi | https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Tamagotchi_0124_ubt.jpeg/500px-Tamagotchi_0124_ubt.jpeg
+1997 | Toyota | Hybrid car Toyota Prius | https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/1998_Toyota_Prius_NHW10_Silver_Strara_Metallic_%28front%29.jpg/500px-1998_Toyota_Prius_NHW10_Silver_Strara_Metallic_%28front%29.jpg
+1998 | Larry Page & Sergey Brin | Google | https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Google_Campus%2C_Mountain_View%2C_CA.jpg/500px-Google_Campus%2C_Mountain_View%2C_CA.jpg
+1998 | NASA, Roscosmos and partners | International Space Station | https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/The_station_pictured_from_the_SpaceX_Crew_Dragon_5.jpg/500px-The_station_pictured_from_the_SpaceX_Crew_Dragon_5.jpg
+2000 | M-Systems & IBM | USB stick | https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/SanDisk-Cruzer-USB-4GB-ThumbDrive.jpg/500px-SanDisk-Cruzer-USB-4GB-ThumbDrive.jpg
+2001 | Apple | iPod | https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/6G_iPod.svg/500px-6G_iPod.svg.png
+2001 | Dean Kamen | Segway | https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Black_x2_and_white_i2.jpg/500px-Black_x2_and_white_i2.jpg
+2001 | Jimmy Wales & Larry Sanger | Wikipedia | https://thumb.wikimedia.org/wikipedia/en/thumb/8/80/Wikipedia-logo-v2.svg/500px-Wikipedia-logo-v2.svg.png
+2004 | Mark Zuckerberg | Facebook | https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Facebook_Like_button.svg/500px-Facebook_Like_button.svg.png
+2005 | Hurley, Chen & Karim | YouTube | https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Logo_of_YouTube_%282015-2017%29.svg/500px-Logo_of_YouTube_%282015-2017%29.svg.png
+2006 | Nintendo | Wii | https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Wii-Console.png/500px-Wii-Console.png
+2007 | Apple | iPhone | https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/IPhone_1st_Gen.svg/500px-IPhone_1st_Gen.svg.png
+2007 | Amazon | Kindle e-reader | https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Ballerina-on-the-Kindle.jpg/500px-Ballerina-on-the-Kindle.jpg
+2009 | Satoshi Nakamoto | Bitcoin | https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Bitcoin.svg/500px-Bitcoin.svg.png
+2010 | Apple | iPad | https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/IPad-WiFi-1stGen.jpg/500px-IPad-WiFi-1stGen.jpg
+2010 | Kevin Systrom & Mike Krieger | Instagram | https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Instagram_logo_2022.svg/500px-Instagram_logo_2022.svg.png
+2012 | Tesla | Tesla Model S | https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Tesla_Model_S_%28Facelift_ab_04-2016%29_%28cropped%29.jpg/500px-Tesla_Model_S_%28Facelift_ab_04-2016%29_%28cropped%29.jpg
+2015 | Apple | Apple Watch | https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Apple_Watch_Series_10.jpg/500px-Apple_Watch_Series_10.jpg
+2016 | Apple | AirPods | https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/AirPods_5.jpg/500px-AirPods_5.jpg
+2017 | Nintendo | Nintendo Switch | https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Nintendo_Switch_Joy-Con_Controllers.png/500px-Nintendo_Switch_Joy-Con_Controllers.png
+2020 | BioNTech & Pfizer | COVID-19 vaccine | https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Covid19_vaccine_biontech_pfizer_3.jpg/500px-Covid19_vaccine_biontech_pfizer_3.jpg
+2022 | OpenAI | ChatGPT | https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/OpenAI_logo_2025_%28symbol%29.svg/500px-OpenAI_logo_2025_%28symbol%29.svg.png
