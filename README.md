@@ -10,7 +10,7 @@ There are two versions with the same game:
 ## Web version
 
 1. Open the website on the device that hosts and tap **Host a game**. *Try it without music* shows how it works without Spotify.
-2. Tap **Connect Spotify** and follow the steps once. You need one Spotify Premium account and an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard), with the address that the page shows as a redirect address.
+2. Tap **Connect Spotify** and follow the steps once. They are also under [Connecting Spotify](#connecting-spotify).
 3. Players scan the join code.
 
 **Only phones:** pick *Only phones* under *Screens* in the lobby. The host plays along on the phone that runs the game, and everyone sees the scores on their own phone. Tap a name to see that player's cards.
@@ -28,12 +28,29 @@ To change the website: `npm run web` builds it and runs it on <http://127.0.0.1:
 
 You need [Node.js](https://nodejs.org) 20 or newer and one Spotify Premium account. Players need nothing but a browser.
 
-1. Create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard). Tick **Web API** and use `http://127.0.0.1:4580/callback` as the redirect address.
-2. Double-click `start.cmd`, or run `npm install` once and then `npm start`. The setup page is <http://127.0.0.1:4580/setup> and only opens on the PC itself.
-3. Paste the app's Client ID and log in to Spotify.
-4. Scan the iPad code on the setup page with the iPad camera.
+1. Double-click `start.cmd`, or run `npm install` once and then `npm start`. The setup page is <http://127.0.0.1:4580/setup> and only opens on the PC itself.
+2. Follow [Connecting Spotify](#connecting-spotify) on that page.
+3. Scan the iPad code on the setup page with the iPad camera.
 
 If phones cannot open the game, check that they are on the same Wi-Fi (not a guest network) and that Windows Firewall lets Node.js accept connections on your current network type.
+
+## Connecting Spotify
+
+You do this once, with one Spotify Premium account. Players do not need Spotify, and neither do the categories without music.
+
+1. Open the setup page: tap **Connect Spotify** in the web version, or open <http://127.0.0.1:4580/setup> on the PC.
+2. Log in to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) with your Premium account and click **Create app**. Any name and description will do.
+3. Under **Redirect URIs**, add the address that the setup page shows. For the PC version that is `http://127.0.0.1:4580/callback`. It has to be exactly the same.
+4. If it asks which API you want to use, tick **Web API**. Accept the terms and click **Save**.
+5. Copy the app's **Client ID**, paste it on the setup page and tap **Save**. The client secret is not needed.
+6. Tap **Log in with Spotify** and agree.
+7. Open Spotify on the device that should make the sound, play anything for a second, and pick that device in Songster.
+
+If it does not work:
+
+- **Invalid redirect URI:** the address in the Spotify app differs from the one on the setup page. Correct it, save and log in again.
+- **Another account than the one that made the app:** add that account in the app under **User Management** first.
+- **No device to pick:** Spotify is asleep on that device. Play something there for a second and look again.
 
 ## Playing
 

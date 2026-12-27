@@ -1,4 +1,4 @@
-import { h, toast } from './common.js';
+import { h, spotifyAppSteps, spotifyHelp, toast } from './common.js';
 import { request } from './transport.js';
 
 const app = document.querySelector('#app');
@@ -27,16 +27,15 @@ async function render() {
     h('div', { class: 'brand' }, h('img', { src: 'icon.svg', alt: '' }), 'Songster setup'),
     h('section', { class: `step ${s.music.configured ? 'done' : ''}` },
       h('h2', {}, '1. Create a Spotify app'),
-      h('p', {}, 'In the ', h('a', { href: 'https://developer.spotify.com/dashboard', target: '_blank', rel: 'noreferrer' }, 'Spotify Developer Dashboard'),
-        ', create an app, tick Web API and use this redirect address:'),
-      h('p', {}, h('code', {}, s.redirectUri)),
+      spotifyAppSteps(s.redirectUri),
       h('form', { class: 'inline', onsubmit: (event) => { event.preventDefault(); save('client', { clientId: clientId.value }); } },
         clientId, h('button', {}, s.music.configured ? 'Replace' : 'Save'))),
     h('section', { class: `step ${s.music.connected ? 'done' : ''}` },
       h('h2', {}, '2. Log in to Spotify'),
-      h('p', {}, 'Only you need to do this, with a Premium account.'),
+      h('p', {}, 'Only you need to do this, with a Premium account. Spotify asks if Songster may see and control what is playing: agree, and you come back here.'),
       s.music.configured ? h('a', { class: `button ${s.music.connected ? '' : 'primary'}`, href: '/login' }, s.music.connected ? 'Log in again' : 'Log in with Spotify')
-        : h('p', { class: 'muted' }, 'Finish step 1 first.')),
+        : h('p', { class: 'muted' }, 'Finish step 1 first.'),
+      spotifyHelp()),
     h('section', { class: 'step' },
       h('h2', {}, '3. Open Songster on the iPad'),
       h('p', {}, 'Scan this with the iPad camera. It makes that iPad the main screen, so do not share it with the players.'),

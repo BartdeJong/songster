@@ -146,6 +146,20 @@ export const answerCard = (song, extra = '') => [picture(song.picture), songCard
 export const promptCard = (prompt) => prompt && h('div', { class: 'prompt' }, picture(prompt.picture),
   h('b', {}, prompt.quote ? `“${prompt.title}”` : prompt.title));
 
+/** How to make a Spotify app, for the setup page of both versions. */
+export const spotifyAppSteps = (redirectUri) => h('ol', {},
+  h('li', {}, 'Open the ', h('a', { href: 'https://developer.spotify.com/dashboard', target: '_blank', rel: 'noreferrer' }, 'Spotify Developer Dashboard'),
+    ' and log in with your Spotify Premium account.'),
+  h('li', {}, 'Click ', h('b', {}, 'Create app'), '. Any name and description will do. Already have an app? Open it and edit its settings instead.'),
+  h('li', {}, 'Add this address under ', h('b', {}, 'Redirect URIs'), ', exactly as it is here: ', h('code', {}, redirectUri)),
+  h('li', {}, 'If it asks which API you want to use, tick ', h('b', {}, 'Web API'), '. Accept the terms and click ', h('b', {}, 'Save'), '.'),
+  h('li', {}, 'Copy the ', h('b', {}, 'Client ID'), ' of the app and paste it below. You do not need the client secret, so keep that to yourself.'));
+
+export const spotifyHelp = () => h('details', {}, h('summary', {}, 'Something not working?'), h('ul', {},
+  h('li', {}, h('b', {}, 'Invalid redirect URI: '), 'the address in the Spotify app is not exactly the same as in step 1. Correct it, save and log in again.'),
+  h('li', {}, h('b', {}, 'Logging in with another account than the one that made the app: '), 'add that account in the app under User Management first.'),
+  h('li', {}, h('b', {}, 'No music device to choose: '), 'open Spotify on the device that should make the sound, play anything for a second and look again.')));
+
 /** The words that differ between songs, inventions and quotes. */
 export const WORDS = {
   song: { play: 'Play the song', ready: 'Start the song when everyone is quiet.', starts: 'The next song starts on', others: 'Listen along!', ask: 'When did this song come out?' },

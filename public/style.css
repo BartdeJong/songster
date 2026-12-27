@@ -260,4 +260,7 @@ dialog .qr { margin: 16px auto; }
 .step.done h2::after { content: " ✓"; color: var(--good); }
 .step code { background: #0d2521; padding: 3px 8px; border-radius: 6px; overflow-wrap: anywhere; user-select: all; }
 .step a:not(.button) { color: var(--accent); }
+.step ol, .step ul { margin: 10px 0 14px; padding-left: 24px; }
+.step li { margin: 6px 0; }
+.step summary { margin-top: 14px; cursor: pointer; color: var(--muted); }
 .inline { display: flex; gap: 10px; } .inline input { flex: 1; min-width: 0; }
