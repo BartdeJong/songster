@@ -66,7 +66,7 @@ The headers `[international]`, `[dutch]`, `[rock]`, `[urban]`, `[summer]`, `[fou
 
 Two categories work without music and without Spotify:
 
-- **Inventions** come from `inventions.txt`: `year | inventor | invention | picture`. The pictures load from Wikimedia Commons, so every device needs internet to see them. The source and license of a picture are on its Wikimedia Commons page.
+- **Inventions** come from `inventions.txt`: `year | inventor | invention | picture`. Write years before 1000 with AD or BC, like `105 AD` or `3500 BC`. The pictures load from Wikimedia Commons, so every device needs internet to see them. The source and license of a picture are on its Wikimedia Commons page.
 - **Uitspraken** come from `quotes.txt`: `year | who said it | quote`.
 
 ## Good to know

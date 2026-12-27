@@ -34,6 +34,9 @@ input, select { width: 100%; border: 2px solid var(--line); background: #0d2521;
 .card { position: relative; background: var(--cream); color: var(--ink); border-radius: 14px; padding: 12px 14px 12px 24px; display: flex; gap: 14px; align-items: center; overflow: hidden; }
 .card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 10px; background: var(--era); }
 .card .year { font-size: 28px; font-weight: 850; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.card .year { white-space: nowrap; }
+.card .year small { margin-left: .15em; font-size: .45em; letter-spacing: 0; }
+.card .year.long span { font-size: .78em; }
 .card .what { min-width: 0; line-height: 1.25; }
 .card .what b, .card .what span { display: block; overflow-wrap: anywhere; }
 .card .what span { font-size: 15px; color: #56645f; }

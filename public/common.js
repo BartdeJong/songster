@@ -121,8 +121,20 @@ export function keepLive({ check, open, onState, onStatus, onRejected, onAlive }
   };
 }
 
-export const songCard = (song, extra = '') => h('div', { class: `card ${extra}`, style: { '--era': `var(--era-${Math.floor(song.year / 10) % 10})` } },
-  h('div', { class: 'year' }, String(song.year)),
+/** 1876, 105 AD or 3500 BC. Years BC are negative. */
+export const yearText = (year) => (year < 0 ? `${-year} BC` : year < 1000 ? `${year} AD` : String(year));
+
+/** The year on a card, with a small AD or BC so that it takes little room. */
+function cardYear(year) {
+  const [digits, era] = yearText(year).split(' ');
+  return h('div', { class: `year ${digits.length > 4 ? 'long' : ''}` }, h('span', {}, digits, era && h('small', {}, era)));
+}
+
+/** Every decade has its own color, and before the year 1000 every century. */
+const eraColor = (year) => `var(--era-${Math.abs(Math.floor(year / (year < 1000 ? 100 : 10))) % 10})`;
+
+export const songCard = (song, extra = '') => h('div', { class: `card ${extra}`, style: { '--era': eraColor(song.year) } },
+  cardYear(song.year),
   h('div', { class: 'what' }, h('b', {}, song.title), h('span', {}, song.artist)));
 
 const picture = (url) => url && h('img', { class: 'picture', src: url, alt: '', referrerpolicy: 'no-referrer', onerror: (event) => event.target.remove() });
@@ -143,8 +155,7 @@ export const WORDS = {
 
 /** Describes a spot on a timeline: 0 is before the first card. */
 export function spotLabel(timeline, gap) {
-  const before = timeline[gap - 1]?.year;
-  const after = timeline[gap]?.year;
+  const [before, after] = [timeline[gap - 1], timeline[gap]].map((card) => card && yearText(card.year));
   return !before ? `Before ${after}` : !after ? `After ${before}` : `Between ${before} and ${after}`;
 }
 

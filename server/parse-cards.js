@@ -1,5 +1,12 @@
 import { parseSongs } from './parse-songs.js';
 
+/** Reads "1876", "105 AD" or "3500 BC", which becomes -3500. Years before 1000 need AD or BC, so a typo like "187" is noticed. */
+function parseYear(text) {
+  const [, digits, era] = text.match(/^(\d+)(?: (AD|BC))?$/) ?? [];
+  const year = Number(digits);
+  return year > 0 && (era || year >= 1000) && (era === 'BC' || year <= 2100) ? (era === 'BC' ? -year : year) : null;
+}
+
 /** Parses a list of cards that are not songs, one per line. The fields are in the same order as in the file. */
 function parseLines(text, file, example, toCard) {
   const cards = new Map();
@@ -7,9 +14,9 @@ function parseLines(text, file, example, toCard) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) return;
     const [yearText, ...fields] = line.split('|').map((part) => part.trim());
-    const year = Number(yearText);
+    const year = parseYear(yearText);
     const card = toCard(...fields);
-    if (!Number.isInteger(year) || year < 1000 || year > 2100 || !card.artist || !card.title) {
+    if (!year || !card.artist || !card.title) {
       throw new Error(`${file} line ${index + 1} should look like "${example}"`);
     }
     const id = `${card.kind}|${card.artist}|${card.title}`.toLowerCase();

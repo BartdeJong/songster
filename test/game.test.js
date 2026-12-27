@@ -61,6 +61,14 @@ test('inventions and quotes show what to place, but never the answer', () => {
   assert.equal(new Game({ songs: cards }).available().length, 0); // never in the mix
 });
 
+test('inventions can be from before the year 1000', () => {
+  const years = (text) => parseInventions(text).map((c) => c.year);
+  assert.deepEqual(years('3500 BC | A | Wheel\n105 AD | B | Paper\n1876 | C | Telephone'), [-3500, 105, 1876]);
+  for (const typo of ['187', '-3500', '0 BC', '3500 bc', '18760', '']) assert.throws(() => years(`${typo} | A | Thing`), /line 1/);
+  const line = [{ year: -3500 }, { year: 105 }];
+  assert.deepEqual([0, 1, 2].map((g) => fits(line, g, -500)), [false, true, false]);
+});
+
 test('equal years fit on either side', () => {
   const line = [{ year: 1980 }, { year: 1990 }];
   assert.deepEqual([0, 1, 2].map((g) => fits(line, g, 1980)), [true, true, false]);

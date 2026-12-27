@@ -1,4 +1,4 @@
-import { h } from './common.js';
+import { h, yearText } from './common.js';
 
 const SHOWN_FOR = 9000;
 const PARTY = ['#ffd35c', '#f6efdf', '#ff8a3d', '#ff9fb2', '#7fdc9f', '#8fb8ff'];
@@ -28,7 +28,7 @@ function show(winners, song, mine) {
       h('div', { class: 'trophy', 'aria-hidden': 'true' }, '🏆'),
       h('p', { class: 'title' }, title),
       winners.map((p, i) => h('h1', { style: { '--color': p.color, '--delay': `${250 + i * 200}ms` } }, p.name)),
-      song && h('p', { class: 'last' }, h('b', {}, String(song.year)), ` ${song.title}, ${song.artist}`)),
+      song && h('p', { class: 'last' }, h('b', {}, yearText(song.year)), ` ${song.title}, ${song.artist}`)),
     h('button', {}, 'See the cards'));
   function leave() {
     el.classList.add('leaving');
