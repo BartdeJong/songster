@@ -3,6 +3,9 @@ import { connectSpotify, deviceStore, redirectUri } from './storage.js';
 
 const app = document.querySelector('#app');
 const spotify = connectSpotify(deviceStore());
+// Made once, so that it stays where it was when the page is drawn again.
+const video = h('video', { class: 'video', src: 'connect-spotify.mp4', poster: 'connect-spotify.jpg', controls: true, playsinline: true, preload: 'none',
+  'aria-label': 'Video without sound that shows the steps below' });
 
 function render() {
   const { configured, connected } = spotify.status();
@@ -18,6 +21,7 @@ function render() {
   app.replaceChildren(h('div', { class: 'setup' },
     h('div', { class: 'brand' }, h('img', { src: 'icon.svg', alt: '' }), 'Songster setup'),
     h('p', { class: 'muted' }, 'Do this once, on the device that hosts the game. The login stays on this device.'),
+    video,
     h('section', { class: `step ${configured ? 'done' : ''}` },
       h('h2', {}, '1. Create a Spotify app'),
       spotifyAppSteps(redirectUri),

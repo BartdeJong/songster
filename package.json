@@ -10,7 +10,8 @@
   "scripts": {
     "build": "node web/build.js",
     "web": "node web/build.js --serve",
-    "test": "node --test"
+    "test": "node --test",
+    "video": "node tutorial/record.js"
   },
   "dependencies": {
     "peerjs": "^1.5.5",

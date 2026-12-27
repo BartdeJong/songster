@@ -21,7 +21,7 @@ To change the website you need [Node.js](https://nodejs.org) 20 or newer. Run `n
 
 ## Connecting Spotify
 
-You do this once, with one Spotify Premium account. Players do not need Spotify, and neither do the categories without music.
+You do this once, with one Spotify Premium account. Players do not need Spotify, and neither do the categories without music. The setup page has a [video](https://bartdejong.github.io/songster/connect-spotify.mp4) that shows these steps.
 
 1. Open the setup page: tap **Connect Spotify** in the lobby.
 2. Log in to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) with your Premium account and click **Create app**. Any name and description will do.
@@ -76,4 +76,5 @@ Three categories work without music and without Spotify:
 
 - Spotify's developer policy does not allow games made with its API, so keep this private and do not publish it. All Spotify code is in `server/spotify.js`, so another music source can replace it.
 - The rules are in `server/game.js` and `server/session.js`, the screens in `public/`. `web/` builds the website and connects the phones to the game.
+- The video on the setup page is made from `tutorial/tutorial.js`. `npm run video` records it again, for which you only need Chrome.
 - `npm test` runs the tests.

@@ -8,7 +8,8 @@ const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 const dist = path('../dist/');
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist);
-for (const [from, to] of [['player.html', 'index.html'], ['host.html', 'host.html'], ['setup.html', 'setup.html'], ['style.css', 'style.css'], ['icon.svg', 'icon.svg']]) {
+for (const [from, to] of [['player.html', 'index.html'], ['host.html', 'host.html'], ['setup.html', 'setup.html'], ['style.css', 'style.css'], ['icon.svg', 'icon.svg'],
+  ['connect-spotify.mp4', 'connect-spotify.mp4'], ['connect-spotify.jpg', 'connect-spotify.jpg']]) {
   cpSync(path(`../public/${from}`), dist + to);
 }
 
