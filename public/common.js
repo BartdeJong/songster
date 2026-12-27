@@ -152,13 +152,13 @@ export const spotifyAppSteps = (redirectUri) => h('ol', {},
     ' and log in with your Spotify Premium account.'),
   h('li', {}, 'Click ', h('b', {}, 'Create app'), '. Any name and description will do. Already have an app? Open it and edit its settings instead.'),
   h('li', {}, 'Add this address under ', h('b', {}, 'Redirect URIs'), ', exactly as it is here: ', h('code', {}, redirectUri)),
-  h('li', {}, 'If it asks which API you want to use, tick ', h('b', {}, 'Web API'), '. Accept the terms and click ', h('b', {}, 'Save'), '.'),
+  h('li', {}, 'If it asks which API you want to use, tick ', h('b', {}, 'Web API'), ' and ', h('b', {}, 'Web Playback SDK'), '. Accept the terms and click ', h('b', {}, 'Save'), '.'),
   h('li', {}, 'Copy the ', h('b', {}, 'Client ID'), ' of the app and paste it below. You do not need the client secret, so keep that to yourself.'));
 
 export const spotifyHelp = () => h('details', {}, h('summary', {}, 'Something not working?'), h('ul', {},
   h('li', {}, h('b', {}, 'Invalid redirect URI: '), 'the address in the Spotify app is not exactly the same as in step 1. Correct it, save and log in again.'),
   h('li', {}, h('b', {}, 'Logging in with another account than the one that made the app: '), 'add that account in the app under User Management first.'),
-  h('li', {}, h('b', {}, 'No music device to choose: '), 'log in again in step 2 and pick “This device” to play the music in Songster itself. For another device, open Spotify there, play anything for a second and look again.')));
+  h('li', {}, h('b', {}, 'No sound: '), 'the music comes from the device that hosts the game. Turn up its volume and tap its screen once, because Safari only allows sound after a tap.')));
 
 /** The words that differ between songs, inventions and quotes. */
 export const WORDS = {

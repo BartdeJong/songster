@@ -29,12 +29,13 @@ function render() {
         clientId, h('button', {}, configured ? 'Replace' : 'Save'))),
     h('section', { class: `step ${connected ? 'done' : ''}` },
       h('h2', {}, '2. Log in to Spotify'),
-      h('p', {}, 'Only the host needs to do this, with a Premium account. Spotify asks if Songster may play music, see and control what is playing, and see your account details: agree, and you come back here.'),
+      h('p', {}, 'Only the host needs to do this, with a Premium account. Spotify asks if Songster may play music, control what is playing and see your account details: agree, and you come back here.'),
       configured ? h('button', { class: connected ? '' : 'primary', onclick: () => attempt(async () => location.assign(await spotify.loginUrl())) }, connected ? 'Log in again' : 'Log in with Spotify')
         : h('p', { class: 'muted' }, 'Finish step 1 first.'),
       spotifyHelp()),
     h('section', { class: 'step' },
       h('h2', {}, '3. Play'),
+      h('p', {}, 'The music comes from the device that hosts the game. The Spotify app does not have to be open.'),
       h('a', { class: `button ${connected ? 'primary' : ''}`, href: 'host.html' }, connected ? 'Open Songster' : 'Back to Songster'))));
 }
 

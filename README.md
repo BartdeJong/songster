@@ -15,7 +15,7 @@ Good to know:
 - Keep the page open on the host's device. While you are in another app the game waits, and the phones reconnect when you come back.
 - The game, the Spotify login and the Client ID are kept in the host's browser and are not part of the website. Clearing the browser's website data removes them.
 - Phones find the host through the free [PeerJS](https://peerjs.com) server. The game itself goes directly between the devices, or through a PeerJS relay when the network does not allow that.
-- If the music plays on the host's phone, that phone also shows the song in the lock screen and Control Center. A speaker or another device is better.
+- The music comes from the device that hosts. For more volume, connect it to a speaker with Bluetooth or AirPlay.
 
 To change the website you need [Node.js](https://nodejs.org) 20 or newer. Run `npm install` once. Then `npm run web` builds it and runs it on <http://127.0.0.1:4582>. Every push to `main` publishes it with GitHub Pages.
 
@@ -26,22 +26,20 @@ You do this once, with one Spotify Premium account. Players do not need Spotify,
 1. Open the setup page: tap **Connect Spotify** in the lobby.
 2. Log in to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) with your Premium account and click **Create app**. Any name and description will do.
 3. Under **Redirect URIs**, add the address that the setup page shows. It has to be exactly the same.
-4. If it asks which API you want to use, tick **Web API**. Accept the terms and click **Save**.
+4. If it asks which API you want to use, tick **Web API** and **Web Playback SDK**. Accept the terms and click **Save**.
 5. Copy the app's **Client ID**, paste it on the setup page and tap **Save**. The client secret is not needed.
 6. Tap **Log in with Spotify** and agree.
-7. Tap **Choose music device** and pick **This device** to play the music in Songster itself. For another device, open Spotify there, play anything for a second, and pick it.
+7. Tap **Open Songster**. It plays the music itself, so the Spotify app does not have to be open.
 
 If it does not work:
 
 - **Invalid redirect URI:** the address in the Spotify app differs from the one on the setup page. Correct it, save and log in again.
 - **Another account than the one that made the app:** add that account in the app under **User Management** first.
-- **"Log in again to play on this phone":** the login is from before Songster could play music itself. Tap it and choose **Log in again**. The Client ID stays the same.
-- **Another device is missing:** Spotify is asleep on that device. Play something there for a second and look again.
-- **No sound after reloading the page:** tap the host's screen once. Safari only allows sound after a tap.
+- **It asks to connect Spotify again:** logins from before Songster played the music itself do not allow that. Log in once more. The Client ID stays the same.
+- **No sound:** turn up the volume of the host's device and tap its screen once. Safari only allows sound after a tap.
 
 ## Playing
 
-- Pick **This device** as the music device to hear the songs from the host's iPad or phone. The Spotify app does not have to be open. To use another device, open Spotify there and play anything for a second first.
 - Players scan the join code on the iPad and enter a name.
 - **Take turns:** one player places each song. **All at once:** everybody places every song.
 - **Playing on the iPad itself:** tap *Play on this iPad too* in the lobby (or *Menu > Play on this iPad* during a game) and enter a name. You then place your songs on the main screen, without a phone. To move to a phone later, tap your name and scan the code.

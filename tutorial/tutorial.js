@@ -17,10 +17,10 @@ const typed = (text, t, from, seconds) => text.slice(0, Math.round(text.length *
 // ---- the pages in the film; t is the time since the scene started ----
 
 const options = (label, list, chosen) => h('div', {}, b(label), h('div', { class: 'options' }, list.map((text, i) => h('button', { 'aria-pressed': String(text === chosen) }, text))));
-const lobby = (label, dialog) => [h('div', { class: 'lobby' },
+const lobby = (label) => h('div', { class: 'lobby' },
   h('div', { class: 'brand' }, h('img', { src: '../public/icon.svg', alt: '' }), 'Songster'),
   options('How to play', ['Take turns', 'All at once'], 'Take turns'), options('Cards to win', ['5', '8', '10', '15'], '10'),
-  h('div', { class: 'center' }, h('button', { class: 'primary big go' }, label))), dialog];
+  h('div', { class: 'center' }, h('button', { class: 'primary big go' }, label)));
 
 const setup = ({ configured, connected, id = '', marked }) => {
   const steps = spotifyAppSteps(ADDRESS);
@@ -44,12 +44,9 @@ const form = (t) => h('div', { class: 'site' }, h('h1', {}, 'Create app'),
   field('App description *', 'description', typed('Music game at home', t, 2.8, 1.5), t > 2.4 && t < 4.8),
   field('Redirect URI *', 'redirect', t > 8.8 ? ADDRESS : '', t > 8 && t < 12),
   h('div', { class: 'field' }, b('Which API/SDKs are you planning to use?'), h('div', { class: 'two' },
-    tick('Web API', 'web', t > 14.5), tick('Ads API', ''), tick('Web Playback SDK', ''), tick('iOS', ''), tick('Android', ''))),
+    tick('Web API', 'web', t > 14.5), tick('Ads API', ''), tick('Web Playback SDK', 'sdk', t > 16), tick('iOS', ''), tick('Android', ''))),
   h('div', { class: 'field' }, tick('I understand and agree with the Developer Terms of Service and Design Guidelines', 'terms', t > 18.5)),
   h('div', { class: 'pill submit' }, 'Save'));
-
-const devices = (open) => h('div', { class: 'veil', style: { visibility: open ? 'visible' : 'hidden' } }, h('div', { class: 'box' }, h('h2', {}, 'Where should the music play?'),
-  h('button', { class: 'speaker' }, 'Living room (Speaker)'), h('button', {}, 'iPad (Tablet)'), h('button', {}, 'Refresh')));
 
 // ---- the film: move is [time, where the cursor arrives], scroll is [time, what is in the middle] ----
 
@@ -63,10 +60,10 @@ const scenes = [
     page: () => h('div', { class: 'site' }, h('div', { class: 'top' }, h('h1', {}, 'Dashboard'), h('div', { class: 'pill create' }, 'Create app')),
       h('div', { class: 'field' }, b('Your apps'), h('small', {}, 'You have not made any apps yet.'))), move: [[4.5, '.create']], taps: [6.2] },
   { seconds: 23, part: 1, address: DASHBOARD, note: true, words: [[0, 'Any name and description will do.'], [5.5, 'Paste the address under Redirect URI. It has to be exactly the same.'],
-    [12.5, 'Tick Web API.'], [16, 'Accept the terms and click Save.']],
+    [12.5, 'Tick Web API and Web Playback SDK.'], [16.8, 'Accept the terms and click Save.']],
     page: form, scroll: [[5.5, 'h1'], [6.8, '.redirect'], [12.5, '.redirect'], [13.5, '.submit']],
-    move: [[0.6, '.name'], [1.8, '.name'], [2.4, '.description'], [5.5, '.description'], [7.6, '.redirect'], [12.5, '.redirect'], [14, '.web'], [16.5, '.web'], [18, '.terms'], [19.5, '.terms'], [20.7, '.submit']],
-    taps: [0.6, 2.4, 8, 14.5, 18.5, 21.7] },
+    move: [[0.6, '.name'], [1.8, '.name'], [2.4, '.description'], [5.5, '.description'], [7.6, '.redirect'], [12.5, '.redirect'], [14, '.web'], [14.7, '.web'], [15.7, '.sdk'], [16.8, '.sdk'], [18, '.terms'], [19.5, '.terms'], [20.7, '.submit']],
+    taps: [0.6, 2.4, 8, 14.5, 16, 18.5, 21.7] },
   { seconds: 8, part: 1, address: DASHBOARD, note: true, words: [[0, 'Copy the Client ID. You do not need the client secret.']],
     page: (t) => h('div', { class: 'site' }, h('h1', {}, 'Songster'),
       h('div', { class: 'field' }, b('Client ID'), h('div', { class: 'id' }, h('span', { class: t > 5 ? 'marked' : '' }, CLIENT_ID), h('span', { class: 'copy' }, 'Copy')), h('small', {}, 'View client secret')),
@@ -75,21 +72,17 @@ const scenes = [
     page: (t) => setup({ id: t > 4.2 ? CLIENT_ID : '', configured: t > 7.2 }), scroll: [[0, '.inline']], move: [[3, 'input'], [5, 'input'], [6.2, '.save']], taps: [3.5, 7.2] },
   { seconds: 5.5, part: 2, address: `${SONGSTER}/setup.html`, words: [[0, 'Tap Log in with Spotify.']],
     page: () => setup({ id: CLIENT_ID, configured: true }), scroll: [[0, '.inline'], [1.2, '.login']], move: [[0, '.save'], [2.6, '.login']], taps: [4.2] },
-  { seconds: 7.5, part: 2, address: 'accounts.spotify.com', note: true, words: [[0, 'Spotify asks if Songster may see and control what is playing. Tap Agree.']],
+  { seconds: 7.5, part: 2, address: 'accounts.spotify.com', note: true, words: [[0, 'Spotify asks if Songster may play music for you. Tap Agree.']],
     page: () => h('div', { class: 'site dark' }, h('h1', {}, 'Songster'), h('div', { class: 'panel' }, b('Songster will be able to:'),
-      h('span', {}, '•  See what is playing, and on which devices'), h('span', {}, '•  Control what is playing')), h('div', { class: 'pill agree' }, 'Agree')), move: [[4.5, '.agree']], taps: [6.2] },
+      h('span', {}, '•  Play music in Songster'), h('span', {}, '•  Control what is playing')), h('div', { class: 'pill agree' }, 'Agree')), move: [[4.5, '.agree']], taps: [6.2] },
   { seconds: 6.5, part: 2, address: `${SONGSTER}/setup.html`, words: [[0, 'You are back, and Spotify is connected. Tap Open Songster.']],
     page: () => setup({ id: CLIENT_ID, configured: true, connected: true }), scroll: [[0, '.open']], move: [[3.5, '.open']], taps: [5.2] },
-  { seconds: 7, part: 3, address: 'The Spotify app', note: true, words: [[0, 'Open Spotify on the device that should make the sound, and play anything for a second.']],
-    page: (t) => h('div', { class: 'site dark' }, h('small', {}, 'Living room'), h('div', { class: 'panel' }, h('div', { class: 'track' }, h('div', { class: 'art' }),
-      h('div', {}, h('h2', {}, 'Any song'), h('small', {}, 'Any artist')), h('div', { class: 'play' }, t > 4 ? '❚❚' : '▶')),
-      h('div', { class: 'line' }, h('i', { style: { width: `${Math.max(0, t - 4) * 1.5}%` } })))), move: [[3, '.play']], taps: [4] },
-  { seconds: 9.5, part: 3, address: SONGSTER, words: [[0, 'Back in Songster, tap Choose music device and pick that device.']],
-    page: (t) => lobby(t > 7.2 ? 'Start the game' : 'Choose music device', devices(t > 4.2 && t <= 7.2)), move: [[3, '.go'], [4.6, '.go'], [6, '.speaker']], taps: [4.2, 7.2] },
+  { seconds: 7, part: 3, address: SONGSTER, words: [[0, 'Start the game. The music comes from this device, without the Spotify app.']],
+    page: () => lobby('Start the game'), move: [[3.5, '.go']], taps: [5.2] },
   { seconds: 11, full: () => [h('h1', {}, 'Not working?'), h('ul', {},
     h('li', {}, b('Invalid redirect URI'), 'The address in Spotify is not exactly the same. Correct it and log in again.'),
     h('li', {}, b('Using another account?'), 'Add it to the app under User Management first.'),
-    h('li', {}, b('No device to choose'), 'Play something in Spotify on that device, with the same account, and look again.'))] },
+    h('li', {}, b('No sound'), 'Turn up the volume of the device that hosts, and tap its screen once.'))] },
   { seconds: 4, full: () => [h('img', { src: '../public/icon.svg', alt: '' }), h('h1', {}, 'Have fun!'), h('p', {}, 'All steps are also written below this video.')] },
 ];
 

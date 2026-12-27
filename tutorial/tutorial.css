@@ -28,8 +28,6 @@ body { overflow: hidden; }
 .lobby { padding: 22px; display: grid; gap: 14px; }
 .lobby .options button { flex: 1; min-width: 0; min-height: 42px; padding: 4px; }
 .lobby .center { display: grid; justify-items: center; margin-top: 4px; }
-.veil { position: absolute; inset: 0; min-height: 373px; background: #0009; display: grid; place-items: center; }
-.box { width: 430px; padding: 22px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); display: grid; gap: 10px; }
 
 /* Spotify's own pages, drawn simply and without its logo. */
 .site { min-height: 373px; padding: 22px 26px; display: grid; gap: 12px; align-content: start; background: #fff; color: #111; font-size: 15px; }
@@ -50,8 +48,3 @@ body { overflow: hidden; }
 .dark small { color: #b3b3b3; }
 .dark .pill { background: #3bd165; color: #111; }
 .dark .panel { padding: 14px 18px; border-radius: 10px; background: #242424; display: grid; gap: 6px; }
-.track { display: flex; align-items: center; gap: 18px; }
-.track .art { width: 110px; height: 110px; border-radius: 10px; background: linear-gradient(135deg, var(--era-8), var(--era-6)); }
-.track .play { width: 62px; height: 62px; border-radius: 50%; background: #fff; color: #111; display: grid; place-items: center; font-size: 24px; margin-left: auto; }
-.line { height: 6px; border-radius: 3px; background: #444; }
-.line i { display: block; height: 100%; border-radius: 3px; background: #fff; }

@@ -112,7 +112,6 @@ test('removed players are told, and keys are required', async () => {
   const { token } = await app.post('/api/join', { name: 'Ann' });
   const phone = app.open(`/api/stream?token=${token}`);
   assert.equal((await app.post('/api/host/start', {}, { 'x-key': 'nope' })).status, 401);
-  assert.equal((await app.get('/api/host/devices?key=nope')).status, 401);
   assert.throws(() => app.open('/api/host/stream?key=nope'), /Only the host/);
   await app.host('remove', { id: app.game.state.players[0].id });
   await until(() => phone.events.includes('gone'));

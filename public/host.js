@@ -28,26 +28,6 @@ const here = () => (state.phonesOnly ? 'this phone' : 'this iPad');
 
 // ---- dialogs ----
 
-async function chooseDevice() {
-  const list = h('div', { class: 'list' }, h('p', { class: 'muted' }, 'Looking for devices…'));
-  const el = dialog('Where should the music play?', h('p', { class: 'muted' }, 'Pick “This device” to play the music right here, without the Spotify app. Another device missing? Open Spotify there, play anything for a second, then refresh.'), list);
-  const load = async () => {
-    try {
-      const { devices, problem } = await request(`/api/host/devices?key=${key}`);
-      list.replaceChildren(
-        ...devices.map((d) => h('button', { onclick: async () => { if (await act('device', { id: d.id })) el.close(); } }, d.id === 'here' ? `This device (${here().replace('this ', '')})` : `${d.name} (${d.type})`)),
-        problem?.loginAgain ? h('a', { class: 'button primary', href: setupLink }, `Log in again to play on ${here()}`) : '',
-        problem?.message ? h('p', { class: 'muted' }, `Songster cannot play on ${here()} itself: ${problem.message}`) : '',
-        !devices.length ? h('p', {}, 'No Spotify devices are awake.') : '',
-        h('a', { class: 'button', href: 'spotify:' }, `Open Spotify on ${here()}`),
-        h('button', { onclick: load }, 'Refresh'));
-    } catch (error) {
-      list.replaceChildren(h('p', {}, error.status ? error.message : 'No connection with the game.'), h('button', { onclick: load }, 'Try again'));
-    }
-  };
-  load();
-}
-
 /** The person holding this screen joins without another phone. */
 function joinHere() {
   const name = h('input', { maxlength: 16, placeholder: 'Your name', 'aria-label': 'Your name', autocomplete: 'off', enterkeyhint: 'go' });
@@ -87,7 +67,6 @@ function showMenu() {
     phase !== 'lobby' && !state.phonesOnly && item(state.showAll ? "Show one player's cards" : "Show everyone's cards", 'showAll', null, '', { showAll: !state.showAll }),
     phase !== 'lobby' && !state.seat && h('button', { onclick: () => { el.close(); joinHere(); } }, `Play on ${here()}`),
     state.phonesOnly && phase !== 'lobby' && h('button', { onclick: () => { el.close(); showJoinCode(); } }, 'Join code'),
-    h('button', { onclick: () => { el.close(); chooseDevice(); } }, 'Change music device'),
     setupLink && ['lobby', 'finished'].includes(phase) && h('a', { class: 'button', href: setupLink }, 'Spotify setup'),
     ['lobby', 'finished'].includes(phase) && item(state.phonesOnly ? 'Use this as a screen for everyone' : 'Play with only phones', 'phonesOnly', null, '', { phonesOnly: !state.phonesOnly }),
     ['lobby', 'finished'].includes(phase) && state.played > 0
@@ -108,9 +87,12 @@ const joinCode = () => h('div', { class: 'join' }, h('h1', {}, 'Scan to join'), 
 function startButton() {
   const needsMusic = state.kind === 'song';
   if (needsMusic && !state.music.connected) return h('a', { class: 'button primary big', href: setupLink }, 'Connect Spotify');
-  if (needsMusic && !state.music.device) return h('button', { class: 'primary big', onclick: chooseDevice }, 'Choose music device');
   if (state.phonesOnly && !state.seat) return h('button', { class: 'primary big', onclick: joinHere }, 'Enter your name');
-  return h('button', { class: 'primary big', disabled: !state.players.length, onclick: () => act('start') }, state.players.length ? 'Start the game' : 'Waiting for players');
+  return h('button', { class: 'primary big', disabled: !state.players.length, onclick: async ({ target }) => {
+    target.disabled = true;
+    await act('start');
+    target.disabled = false;
+  } }, state.players.length ? 'Start the game' : 'Waiting for players');
 }
 
 const CATEGORIES = [
@@ -333,8 +315,7 @@ function phoneLobby() {
     joinCode(),
     state.players.length > 0 && scores(state, showPlayer),
     h('div', { class: 'settings' }, options('Screens', 'phonesOnly', [[true, 'Only phones'], [false, 'One big screen']], 'phonesOnly'),
-      gameOptions(),
-      state.music.connected && h('div', {}, h('b', {}, 'Music plays on'), h('div', { class: 'options' }, h('button', { onclick: chooseDevice }, state.music.device?.name ?? 'Choose device'))))),
+      gameOptions())),
   h('div', { class: 'bottom' }, startButton())];
 }
 
@@ -365,7 +346,6 @@ function render() {
   }
   app.replaceChildren(h('div', { class: `host in-${state.phase} ${all ? 'all' : ''}` },
     h('div', { class: 'top' }, h('div', { class: 'brand' }, h('img', { src: 'icon.svg', alt: '' }), 'Songster'), h('div', { class: 'space' }),
-      music.connected && h('button', { onclick: chooseDevice }, `♪ ${music.device?.name ?? 'Choose device'}`),
       state.phase !== 'lobby' && h('button', { onclick: showJoinCode }, 'Join code'),
       h('button', { onclick: showMenu }, 'Menu')),
     h('section', { class: 'stage' }, content),

@@ -57,7 +57,7 @@ test('a phone cannot run the game, not even with the key of the host', async () 
   const { session, phone } = boot();
   const { hostKey } = session.config;
   const ann = phone();
-  for (const path of ['/api/host/start', '/api/seat/place', '/api/setup/client', `/api/host/devices?key=${hostKey}`]) {
+  for (const path of ['/api/host/start', '/api/seat/place', '/api/setup/client']) {
     assert.equal((await ann.ask(path, {}, hostKey)).error.status, 404);
   }
   assert.equal((await ann.ask('/api/player/seen', {}, 'nope')).error.status, 401);
@@ -97,7 +97,7 @@ test('with only phones the host plays along and everyone gets the scores', async
 test('a category without music needs no Spotify and plays nothing', async () => {
   const quotes = Array.from({ length: 10 }, (_, i) => ({ id: `q${i}`, kind: 'quote', year: 1950 + i, artist: `A${i}`, title: `Q${i}`, groups: ['quotes'] }));
   const music = new SilentMusic();
-  music.status = () => ({ configured: false, connected: false, device: null });
+  music.status = () => ({ configured: false, connected: false });
   const session = createSession({ songs: quotes, store: new MemoryStore(), music });
   cleanup.push(session.close);
   const host = (action, body = {}) => session.post(`/api/host/${action}`, { 'x-key': session.config.hostKey }, body);

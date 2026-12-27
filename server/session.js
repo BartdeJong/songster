@@ -180,11 +180,10 @@ export function createSession({ songs, store, music, pingMs = 8000, awayMs = 25_
       if (existing && isConnected(existing.id)) throw new UserError(`${existing.name} is already playing on a phone. Choose another name.`, 409);
       game.state.seat = joinByName({ name }).id;
     },
-    start: () => {
-      const { connected, device } = music.status();
+    start: async () => {
       const needsMusic = game.kind() === 'song';
-      if (needsMusic && !connected) throw new UserError('Connect Spotify first, on the setup page.', 409);
-      if (needsMusic && !device) throw new UserError('Choose where the music should play first.', 409);
+      if (needsMusic && !music.status().connected) throw new UserError('Connect Spotify first, on the setup page.', 409);
+      if (needsMusic) await music.prepare(); // better to hear about a problem now than at the first song
       game.start();
       if (!needsMusic) quietly(pauseMusic()); // the last song of the previous game
       quietly(preload());
@@ -219,7 +218,6 @@ export function createSession({ songs, store, music, pingMs = 8000, awayMs = 25_
       if (!track) throw new UserError('This song is no longer available.');
       await startTrack(track);
     },
-    device: ({ id }) => music.selectDevice(id),
   };
 
   /** After an answer that may have been the last one. */
@@ -295,7 +293,6 @@ export function createSession({ songs, store, music, pingMs = 8000, awayMs = 25_
     if (path === '/api/seats') {
       return { players: game.state.players.map((p) => ({ id: p.id, name: p.name, color: p.color, connected: isConnected(p.id) })) };
     }
-    if (path === '/api/host/devices') { requireHost(query.get('key')); return music.choices(); }
     throw new UserError('Not found.', 404);
   }
 
