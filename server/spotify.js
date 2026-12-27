@@ -3,7 +3,8 @@ import { base64url, randomToken } from './random.js';
 
 const ACCOUNTS = 'https://accounts.spotify.com';
 const API = 'https://api.spotify.com/v1';
-const SCOPES = 'user-read-playback-state user-modify-playback-state';
+const SCOPES = 'user-read-playback-state user-modify-playback-state streaming user-read-email user-read-private'; // the last three are for playing in the page itself
+const HERE = { id: 'here', name: 'This device', type: 'Songster' };
 const UNWANTED = /\b(live|remix|karaoke|cover|tribute|instrumental|acoustic|sped up|slowed|demo|medley|8d|nightcore|originally performed|made famous|in the style of)\b/i;
 
 const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -43,8 +44,10 @@ export function pickTrack(song, tracks) {
 
 /** Remote-controls the normal Spotify app on a device of your choice (Spotify Connect). */
 export class Spotify {
-  constructor({ store, redirectUri, fetch: fetcher = (...args) => fetch(...args) }) {
+  /** The speaker is optional and lets this page make the sound, see web/speaker.js. */
+  constructor({ store, redirectUri, speaker = null, fetch: fetcher = (...args) => fetch(...args) }) {
     this.store = store;
+    this.speaker = speaker;
     this.redirectUri = redirectUri;
     this.fetch = fetcher;
     this.auth = store.read('spotify', {});
@@ -105,6 +108,7 @@ export class Spotify {
       throw new UserError(`Spotify login is needed again. Open the setup page. (${data.error ?? response.status})`, 502);
     }
     this.access = { token: data.access_token, expires: Date.now() + (data.expires_in - 60) * 1000 };
+    if (data.scope) this.save({ scopes: data.scope });
     if (data.refresh_token) this.save({ refreshToken: data.refresh_token });
   }
 
@@ -151,12 +155,46 @@ export class Spotify {
     throw error;
   }
 
+  /** Devices with the Spotify app awake. */
   async devices() {
     const data = await this.api('GET', '/me/player/devices');
-    return (data?.devices ?? []).filter((d) => d.id && !d.is_restricted).map(({ id, name, type, is_active }) => ({ id, name, type, active: is_active }));
+    return (data?.devices ?? []).filter((d) => d.id && !d.is_restricted && d.name !== this.speaker?.name)
+      .map(({ id, name, type, is_active }) => ({ id, name, type, active: is_active }));
+  }
+
+  /** Everything to choose from, with this page itself first. `problem` tells why this page cannot play. */
+  async choices() {
+    if (!this.speaker) return { devices: await this.devices() };
+    await this.accessToken(); // also tells what the login allows
+    const allowed = this.auth.scopes?.split(' ').includes('streaming');
+    const [devices, problem] = await Promise.all([
+      this.devices(),
+      allowed ? this.speaker.connect().then(() => null, (error) => ({ message: error.message })) : { loginAgain: true },
+    ]);
+    return { devices: problem ? devices : [HERE, ...devices], problem };
+  }
+
+  get playsHere() { return Boolean(this.speaker) && this.auth.device?.id === HERE.id; }
+
+  /** Gets the player in this page ready, so the first tap can turn its sound on. */
+  async prepare() {
+    if (this.playsHere && this.auth.refreshToken) await this.speaker.connect();
+  }
+
+  async connectHere(options) {
+    try {
+      return await this.speaker.connect(options);
+    } catch (error) {
+      throw new UserError(`Songster cannot play on this device right now. ${error.message}`, 502);
+    }
   }
 
   async selectDevice(id) {
+    if (this.speaker && id === HERE.id) {
+      await this.connectHere();
+      this.save({ device: HERE });
+      return;
+    }
     const device = (await this.devices()).find((d) => d.id === id);
     if (!device) throw new UserError('That device is no longer available. Open Spotify on it and refresh the list.');
     this.save({ device: { id: device.id, name: device.name, type: device.type } });
@@ -183,11 +221,15 @@ export class Spotify {
 
   async play(track) {
     if (!this.auth.device) throw new UserError('Choose where the music should play first.', 409);
-    const start = () => this.api('PUT', `/me/player/play?device_id=${encodeURIComponent(this.auth.device.id)}`, { uris: [track.uri], position_ms: 0 });
+    const start = (id = this.auth.device.id) => this.api('PUT', `/me/player/play?device_id=${encodeURIComponent(id)}`, { uris: [track.uri], position_ms: 0 });
     try {
-      await start();
+      await start(this.playsHere ? await this.connectHere() : undefined);
     } catch (error) {
       if (error.spotify?.status !== 404) throw error;
+      if (this.playsHere) { // the connection is lost when iOS froze the page
+        await start(await this.connectHere({ fresh: true }));
+        return;
+      }
       // Device ids can change when an app restarts, so look for the same device by name.
       const { name, type } = this.auth.device;
       const same = (await this.devices()).find((d) => d.name === name && d.type === type);
@@ -198,6 +240,7 @@ export class Spotify {
   }
 
   async pause() {
+    this.speaker?.stopped();
     try {
       await this.api('PUT', '/me/player/pause');
     } catch (error) {
@@ -207,7 +250,8 @@ export class Spotify {
   }
 
   async resume() {
-    await this.api('PUT', `/me/player/play?device_id=${encodeURIComponent(this.auth.device?.id ?? '')}`);
+    const id = this.playsHere ? await this.connectHere() : this.auth.device?.id ?? '';
+    await this.api('PUT', `/me/player/play?device_id=${encodeURIComponent(id)}`);
   }
 }
 
@@ -216,7 +260,8 @@ export class SilentMusic {
   device = { id: 'demo', name: 'Demo (no sound)', type: 'Computer' };
   log = [];
   status() { return { configured: true, connected: true, device: this.device, demo: true }; }
-  async devices() { return [{ ...this.device, active: true }]; }
+  async choices() { return { devices: [{ ...this.device, active: true }] }; }
+  async prepare() {}
   async selectDevice() {}
   async find(song) { return { uri: `demo:${song.id}`, durationMs: 180_000 }; }
   async play(track) { this.log.push(`play ${track.uri}`); }

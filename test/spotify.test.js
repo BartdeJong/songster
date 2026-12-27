@@ -31,13 +31,13 @@ test('only accepts the artist itself, not acts with a similar name', () => {
   assert.equal(pickTrack(queen, [track('Under Pressure - Remastered', 'Queen'), both]).uri, 'both');
 });
 
-function client(handler, auth = {}) {
+function client(handler, auth = {}, speaker = null) {
   const store = new MemoryStore();
   store.write('spotify', { clientId: 'a'.repeat(32), refreshToken: 'old', device: { id: 'd1', name: 'iPad', type: 'Tablet' }, ...auth });
   const calls = [];
-  const spotify = new Spotify({ store, redirectUri: 'http://127.0.0.1:4580/callback', fetch: async (url, options) => {
+  const spotify = new Spotify({ store, speaker, redirectUri: 'http://127.0.0.1:4580/callback', fetch: async (url, options) => {
     calls.push(`${options.method} ${url}`);
-    if (url.endsWith('/api/token')) return reply(200, { access_token: 't', expires_in: 3600, refresh_token: 'new' });
+    if (url.endsWith('/api/token')) return reply(200, { access_token: 't', expires_in: 3600, scope: auth.granted, refresh_token: 'new' });
     return handler(url, options, calls);
   } });
   return { spotify, store, calls };
@@ -70,4 +70,28 @@ test('finds a device again after its id changed', async () => {
 test('explains what to do when the device is asleep', async () => {
   const { spotify } = client((url) => (url.endsWith('/devices') ? reply(200, { devices: [] }) : reply(404, { error: { message: 'Device not found' } })));
   await assert.rejects(spotify.play({ uri: 'x' }), /asleep/);
+});
+
+const speaker = (ids = ['web1', 'web2']) => ({
+  name: 'Songster', id: null, stopped() {},
+  async connect({ fresh } = {}) { if (!this.id || fresh) this.id = ids.shift(); return this.id; },
+});
+
+test('offers this page itself as a device, also when no Spotify app is awake', async () => {
+  const { spotify, store } = client(() => reply(200, { devices: [{ id: 'web1', name: 'Songster', type: 'Computer' }] }), { granted: 'streaming user-read-email' }, speaker());
+  const { devices, problem } = await spotify.choices();
+  assert.deepEqual([devices.map((d) => d.id), problem], [['here'], null]);
+  await spotify.selectDevice('here');
+  assert.equal(store.read('spotify').device.id, 'here');
+});
+
+test('asks for a new login when the old one does not allow playing in the page', async () => {
+  const { spotify } = client(() => reply(200, { devices: [] }), { granted: 'user-read-playback-state' }, speaker());
+  assert.deepEqual(await spotify.choices(), { devices: [], problem: { loginAgain: true } });
+});
+
+test('connects this page again when Spotify no longer knows it', async () => {
+  const { spotify, calls } = client((url) => (url.includes('web1') ? reply(404, { error: { message: 'Device not found' } }) : reply(204)), { device: { id: 'here' } }, speaker());
+  await spotify.play({ uri: 'spotify:track:1' });
+  assert.ok(calls.at(-1).endsWith('device_id=web2'));
 });

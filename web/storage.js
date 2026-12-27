@@ -28,4 +28,4 @@ export const deviceStore = () => new BrowserStore(localStorage, 'songster.host.'
 
 /** The setup page is also where Spotify returns to after the login. */
 export const redirectUri = new URL('setup.html', location.href).href;
-export const connectSpotify = (store) => new Spotify({ store, redirectUri });
+export const connectSpotify = (store, speaker) => new Spotify({ store, redirectUri, speaker });

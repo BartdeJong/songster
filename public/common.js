@@ -158,7 +158,7 @@ export const spotifyAppSteps = (redirectUri) => h('ol', {},
 export const spotifyHelp = () => h('details', {}, h('summary', {}, 'Something not working?'), h('ul', {},
   h('li', {}, h('b', {}, 'Invalid redirect URI: '), 'the address in the Spotify app is not exactly the same as in step 1. Correct it, save and log in again.'),
   h('li', {}, h('b', {}, 'Logging in with another account than the one that made the app: '), 'add that account in the app under User Management first.'),
-  h('li', {}, h('b', {}, 'No music device to choose: '), 'open Spotify on the device that should make the sound, play anything for a second and look again.')));
+  h('li', {}, h('b', {}, 'No music device to choose: '), 'log in again in step 2 and pick “This device” to play the music in Songster itself. For another device, open Spotify there, play anything for a second and look again.')));
 
 /** The words that differ between songs, inventions and quotes. */
 export const WORDS = {

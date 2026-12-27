@@ -295,7 +295,7 @@ export function createSession({ songs, store, music, pingMs = 8000, awayMs = 25_
     if (path === '/api/seats') {
       return { players: game.state.players.map((p) => ({ id: p.id, name: p.name, color: p.color, connected: isConnected(p.id) })) };
     }
-    if (path === '/api/host/devices') { requireHost(query.get('key')); return { devices: await music.devices() }; }
+    if (path === '/api/host/devices') { requireHost(query.get('key')); return music.choices(); }
     throw new UserError('Not found.', 404);
   }
 

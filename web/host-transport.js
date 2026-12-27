@@ -3,18 +3,22 @@ import QRCode from 'qrcode';
 import inventions from '../inventions.txt';
 import quotes from '../quotes.txt';
 import songs from '../songs.txt';
-import { HttpError, keepLive } from '../public/common.js';
+import { HttpError, keepLive, toast } from '../public/common.js';
 import { parseCards } from '../server/parse-cards.js';
 import { createSession, explain } from '../server/session.js';
 import { SilentMusic } from '../server/spotify.js';
 import { serve } from './room.js';
+import { Speaker } from './speaker.js';
 import { BrowserStore, connectSpotify, deviceStore } from './storage.js';
 
 // How the screen that runs the game talks to it: the game itself lives in this page.
 
 const demo = new URLSearchParams(location.search).has('demo');
 const store = demo ? new BrowserStore(sessionStorage, 'songster.demo.') : deviceStore();
-const session = createSession({ songs: parseCards({ songs, inventions, quotes }), store, music: demo ? new SilentMusic() : connectSpotify(store) });
+const speaker = demo ? null : new Speaker({ token: () => music.accessToken(), onBlocked: () => toast('Tap this screen once to turn the sound on.') });
+const music = demo ? new SilentMusic() : connectSpotify(store, speaker);
+music.prepare().catch((error) => console.warn(`Speaker: ${error.message}`)); // tried again when a song starts
+const session = createSession({ songs: parseCards({ songs, inventions, quotes }), store, music });
 const { config, game } = session;
 
 const LETTERS = 'abcdefghijkmnpqrstuvwxyz23456789'; // 32 of them, without l, o, 0 and 1

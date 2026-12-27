@@ -30,12 +30,14 @@ const here = () => (state.phonesOnly ? 'this phone' : 'this iPad');
 
 async function chooseDevice() {
   const list = h('div', { class: 'list' }, h('p', { class: 'muted' }, 'Looking for devices…'));
-  const el = dialog('Where should the music play?', h('p', { class: 'muted' }, 'Missing one? Open Spotify there, play anything for a second, then refresh.'), list);
+  const el = dialog('Where should the music play?', h('p', { class: 'muted' }, 'Pick “This device” to play the music right here, without the Spotify app. Another device missing? Open Spotify there, play anything for a second, then refresh.'), list);
   const load = async () => {
     try {
-      const { devices } = await request(`/api/host/devices?key=${key}`);
+      const { devices, problem } = await request(`/api/host/devices?key=${key}`);
       list.replaceChildren(
-        ...devices.map((d) => h('button', { onclick: async () => { if (await act('device', { id: d.id })) el.close(); } }, `${d.name} (${d.type})`)),
+        ...devices.map((d) => h('button', { onclick: async () => { if (await act('device', { id: d.id })) el.close(); } }, d.id === 'here' ? `This device (${here().replace('this ', '')})` : `${d.name} (${d.type})`)),
+        problem?.loginAgain ? h('a', { class: 'button primary', href: setupLink }, `Log in again to play on ${here()}`) : '',
+        problem?.message ? h('p', { class: 'muted' }, `Songster cannot play on ${here()} itself: ${problem.message}`) : '',
         !devices.length ? h('p', {}, 'No Spotify devices are awake.') : '',
         h('a', { class: 'button', href: 'spotify:' }, `Open Spotify on ${here()}`),
         h('button', { onclick: load }, 'Refresh'));

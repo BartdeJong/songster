@@ -29,17 +29,19 @@ You do this once, with one Spotify Premium account. Players do not need Spotify,
 4. If it asks which API you want to use, tick **Web API**. Accept the terms and click **Save**.
 5. Copy the app's **Client ID**, paste it on the setup page and tap **Save**. The client secret is not needed.
 6. Tap **Log in with Spotify** and agree.
-7. Open Spotify on the device that should make the sound, play anything for a second, and pick that device in Songster.
+7. Tap **Choose music device** and pick **This device** to play the music in Songster itself. For another device, open Spotify there, play anything for a second, and pick it.
 
 If it does not work:
 
 - **Invalid redirect URI:** the address in the Spotify app differs from the one on the setup page. Correct it, save and log in again.
 - **Another account than the one that made the app:** add that account in the app under **User Management** first.
-- **No device to pick:** Spotify is asleep on that device. Play something there for a second and look again.
+- **"Log in again to play on this phone":** the login is from before Songster could play music itself. Tap it and choose **Log in again**. The Client ID stays the same.
+- **Another device is missing:** Spotify is asleep on that device. Play something there for a second and look again.
+- **No sound after reloading the page:** tap the host's screen once. Safari only allows sound after a tap.
 
 ## Playing
 
-- Open Spotify on the device that should make the sound and play anything for a second. Then pick that device on the iPad.
+- Pick **This device** as the music device to hear the songs from the host's iPad or phone. The Spotify app does not have to be open. To use another device, open Spotify there and play anything for a second first.
 - Players scan the join code on the iPad and enter a name.
 - **Take turns:** one player places each song. **All at once:** everybody places every song.
 - **Playing on the iPad itself:** tap *Play on this iPad too* in the lobby (or *Menu > Play on this iPad* during a game) and enter a name. You then place your songs on the main screen, without a phone. To move to a phone later, tap your name and scan the code.
@@ -74,7 +76,7 @@ Three categories work without music and without Spotify:
 
 ## Good to know
 
-- Spotify's developer policy does not allow games made with its API, so keep this private and do not publish it. All Spotify code is in `server/spotify.js`, so another music source can replace it.
+- Spotify's developer policy does not allow games made with its API, so keep this private and do not publish it. All Spotify code is in `server/spotify.js` and `web/speaker.js`, so another music source can replace it.
 - The rules are in `server/game.js` and `server/session.js`, the screens in `public/`. `web/` builds the website and connects the phones to the game.
 - The video on the setup page is made from `tutorial/tutorial.js`. `npm run video` records it again, for which you only need Chrome.
 - `npm test` runs the tests.
