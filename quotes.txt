@@ -1,12 +1,12 @@
 # One quote per line:  year | who said it, or the film | quote
 # The year is the year it was first said, written or shown.
+# Dutch quotes go under [dutch], at the end. They have their own category and are also in the category with all quotes.
 # Lines starting with # are ignored. Restart the server after editing.
 
 1637 | René Descartes | Ik denk, dus ik ben
 1775 | Patrick Henry | Give me liberty, or give me death!
 1789 | Benjamin Franklin | Nothing is certain, except death and taxes
 1859 | Charles Dickens | It was the best of times, it was the worst of times
-1860 | Multatuli | Ik ben makelaar in koffi, en woon op de Lauriergracht
 1863 | Abraham Lincoln | Government of the people, by the people, for the people
 1871 | Henry Morton Stanley | Dr. Livingstone, I presume?
 1882 | Friedrich Nietzsche | God is dood
@@ -28,19 +28,15 @@
 1968 | Andy Warhol | In the future, everyone will be famous for 15 minutes
 1969 | Neil Armstrong | That's one small step for man, one giant leap for mankind
 1970 | Jack Swigert, Apollo 13 | Houston, we've had a problem
-1970 | Dolle Mina | Baas in eigen buik
 1972 | The Godfather | I'm gonna make him an offer he can't refuse
 1973 | Richard Nixon | I am not a crook
-1974 | Herman Kuiphof, WK-finale | Zijn we er toch nog ingetuind
 1975 | Jaws | You're gonna need a bigger boat
 1976 | Taxi Driver | You talkin' to me?
 1977 | Star Wars | May the Force be with you
 1980 | The Empire Strikes Back | No, I am your father
-1980 | Krakers in Amsterdam | Geen woning, geen kroning
 1982 | E.T. | E.T. phone home
 1983 | Scarface | Say hello to my little friend!
 1984 | The Terminator | I'll be back
-1985 | Jan Sipkema, Elfstedentocht | It sil heve
 1987 | Dirty Dancing | Nobody puts Baby in a corner
 1987 | Ronald Reagan | Mr. Gorbachev, tear down this wall!
 1987 | Wall Street | Greed, for lack of a better word, is good
@@ -51,26 +47,93 @@
 1994 | Forrest Gump | Life was like a box of chocolates
 1995 | Toy Story | To infinity and beyond!
 1996 | Jerry Maguire | Show me the money!
-1997 | Henk Kroes, Elfstedentocht | It giet oan!
 1997 | Titanic | I'm the king of the world!
 1998 | Bill Clinton | I did not have sexual relations with that woman
-1998 | Jack van Gelder, WK voetbal | Dennis Bergkamp! Dennis Bergkamp! Dennis Bergkamp!
 1999 | The Matrix | There is no spoon
 1999 | The Sixth Sense | I see dead people
 2001 | George W. Bush | Either you are with us, or you are with the terrorists
-2001 | Máxima | Een beetje dom
-2001 | Pim Fortuyn | At your service!
 2001 | The Lord of the Rings | You shall not pass!
 2003 | Paul Bremer | Ladies and gentlemen, we got him
 2005 | Steve Jobs | Stay hungry, stay foolish
-2006 | Jan Peter Balkenende | Die VOC-mentaliteit
 2007 | Steve Jobs | Today, Apple is going to reinvent the phone
 2008 | Barack Obama | Yes we can
 2008 | The Dark Knight | Why so serious?
 2011 | Breaking Bad | I am the one who knocks
 2011 | Game of Thrones | Winter is coming
-2011 | Geert Wilders & Mark Rutte | Doe eens normaal, man!
 2015 | Angela Merkel | Wir schaffen das
-2017 | Mark Rutte | Doe normaal of ga weg
 2019 | Greta Thunberg | How dare you!
 2022 | Volodymyr Zelensky | I need ammunition, not a ride
+
+[dutch]
+1566 | Karel van Berlaymont | Het zijn maar geuzen
+1574 | De geuzen | Liever Turks dan paaps
+1584 | Willem van Oranje | Mijn God, heb medelijden met mij en met dit arme volk
+1586 | Simon Stevin | Wonder en is gheen wonder
+1618 | Jan Pieterszoon Coen | Dispereert niet, ontziet uw vijanden niet
+1637 | Joost van den Vondel, Gijsbrecht van Aemstel | Het hemelse gerecht heeft zich ten lange lesten erbarmd over mij
+1778 | Hieronymus van Alphen | Jantje zag eens pruimen hangen
+1813 | Gijsbert Karel van Hogendorp | Oranje boven! Holland is vrij
+1831 | Jan van Speijk | Dan liever de lucht in!
+1849 | Johan Rudolph Thorbecke | Wacht op onze daden
+1860 | Multatuli | Ik ben makelaar in koffi, en woon op de Lauriergracht
+1880 | Abraham Kuyper | Er is geen duimbreed waarvan Christus niet roept: Mijn!
+1885 | Frederik van Eeden | Ik zal u iets van de kleine Johannes vertellen
+1889 | Herman Gorter, Mei | Een nieuwe lente en een nieuw geluid
+1903 | Albert Hahn, spoorwegstaking | Gansch het raderwerk staat stil, als uw machtige arm het wil
+1911 | Nescio, De uitvreter | De man die de Sarphatistraat de mooiste plek van Europa vond
+1915 | Nescio, Titaantjes | Jongens waren we, maar aardige jongens
+1935 | Anne de Vries, Bartje | Ik bid niet veur bruune boon'n
+1936 | Hendrikus Colijn | Ga maar rustig slapen
+1936 | Hendrik Marsman | Denkend aan Holland zie ik brede rivieren
+1940 | Koningin Wilhelmina | Ik richt een vlammend protest
+1941 | Februaristaking | Staakt! Staakt! Staakt!
+1944 | Anne Frank | Ik geloof nog steeds in de innerlijke goedheid van de mens
+1947 | Gerard Reve, De avonden | Het is gezien, het is niet onopgemerkt gebleven
+1948 | Koningin Juliana | Wie ben ik, dat ik dit doen mag?
+1952 | Lucebert | In deze tijd heeft schoonheid haar gezicht verbrand
+1964 | Jan Cremer | 'n Onverbiddelijke bestseller
+1968 | Meneer de Uil, De Fabeltjeskrant | Oogjes dicht en snaveltjes toe
+1970 | Dolle Mina | Baas in eigen buik
+1973 | Joop den Uyl | De wereld van voor de oliecrisis keert niet terug
+1974 | Herman Kuiphof, WK-finale | Zijn we er toch nog ingetuind
+1974 | De film van Ome Willem | Lusten jullie ook een broodje poep?
+1980 | Krakers in Amsterdam | Geen woning, geen kroning
+1985 | Jan Sipkema, Elfstedentocht | It sil heve
+1989 | Reclame voor WC-Eend | Wij van WC-Eend adviseren WC-Eend
+1990 | Ruud Lubbers | Nederland is ziek
+1990 | Campagne van de overheid | Een beter milieu begint bij jezelf
+1991 | Rijk de Gooyer, reclame voor Reaal | Foutje, bedankt!
+1995 | Wim Kok | Het afschudden van ideologische veren
+1996 | Louis van Gaal | Ben ik nou degene die zo slim is, of ben jij zo dom?
+1997 | Henk Kroes, Elfstedentocht | It giet oan!
+1998 | Jack van Gelder, WK voetbal | Dennis Bergkamp! Dennis Bergkamp! Dennis Bergkamp!
+1999 | Koningin Beatrix | De leugen regeert
+2001 | Máxima | Een beetje dom
+2001 | Pim Fortuyn | At your service!
+2002 | Jan Peter Balkenende | Fatsoen moet je doen
+2006 | Jan Peter Balkenende | Die VOC-mentaliteit
+2006 | Jan Peter Balkenende | U draait en u bent niet eerlijk
+2007 | Máxima | De Nederlander bestaat niet
+2010 | Jan Peter Balkenende | U kijkt zo lief
+2010 | Mark Rutte | Een akkoord waar rechts Nederland zijn vingers bij aflikt
+2011 | Geert Wilders & Mark Rutte | Doe eens normaal, man!
+2011 | Geert Wilders over Job Cohen | De bedrijfspoedel van het kabinet
+2012 | Hans van Zetten over Epke Zonderland | En hij staat!
+2013 | Koning Willem-Alexander, troonrede | De verzorgingsstaat verandert in een participatiesamenleving
+2013 | Mark Rutte | Laten we wél die auto kopen, laten we wél dat huis kopen
+2015 | Reclame voor Tele2 | Niet omdat het moet, maar omdat het kan
+2016 | Mark Rutte, Zomergasten | Ga zelf terug naar Turkije. Pleur op
+2017 | Mark Rutte | Doe normaal of ga weg
+2017 | Zondag met Lubach | America first, the Netherlands second
+2019 | Duncan Laurence, Songfestival | This is to music first, always
+2019 | Thierry Baudet | De uil van Minerva spreidt haar vleugels
+2020 | Koning Willem-Alexander | Het coronavirus kunnen we niet stoppen, het eenzaamheidsvirus wel
+2020 | Mark Rutte | Vanaf nu stoppen we met handen schudden
+2020 | Mark Rutte | We kunnen nog tien jaar poepen
+2020 | Campagne van de overheid | Alleen samen krijgen we corona onder controle
+2020 | Famke Louise | Ik doe niet meer mee
+2020 | Johan Remkes | Niet alles kan overal
+2021 | Sigrid Kaag | Hier scheiden onze wegen
+2021 | Hugo de Jonge | Dansen met Janssen
+2021 | Mark Rutte | Daar heb ik geen actieve herinnering aan
+2021 | Notitie van Kajsa Ollongren | Positie Omtzigt, functie elders

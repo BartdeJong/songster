@@ -116,7 +116,7 @@ function startButton() {
 const CATEGORIES = [
   ['With music', [['mix', 'Mix'], ['international', 'International'], ['dutch', 'Dutch'], ['rock', 'Rock'], ['urban', 'Urban & hip-hop'],
     ['summer', 'Summer hits'], ['foute', 'Foute uur'], ['unknown', 'Unknown songs']]],
-  ['Without music', [['inventions', 'Inventions'], ['quotes', 'Uitspraken']]],
+  ['Without music', [['inventions', 'Inventions'], ['quotes', 'Uitspraken'], ['dutchquotes', 'Nederlandse uitspraken']]],
 ];
 const categoryName = () => CATEGORIES.flatMap(([, list]) => list).find(([value]) => value === state.songSet)[1];
 

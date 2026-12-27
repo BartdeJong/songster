@@ -64,10 +64,11 @@ If someone stays away, use *Reveal now* or *Menu > Skip this turn*.
 
 The headers `[international]`, `[dutch]`, `[rock]`, `[urban]`, `[summer]`, `[foute]` and `[unknown]` are the choices under *Songs* in the lobby. List a song under several headers to put it in several categories, with the same year each time. *Mix* uses every song except those listed only under `[unknown]`.
 
-Two categories work without music and without Spotify:
+Three categories work without music and without Spotify:
 
 - **Inventions** come from `inventions.txt`: `year | inventor | invention | picture`. Write years before 1000 with AD or BC, like `105 AD` or `3500 BC`. The pictures load from Wikimedia Commons, so every device needs internet to see them. The source and license of a picture are on its Wikimedia Commons page.
 - **Uitspraken** come from `quotes.txt`: `year | who said it | quote`. Who said it is only shown with the answer.
+- **Nederlandse uitspraken** are the quotes under the header `[dutch]` in `quotes.txt`. They are part of *Uitspraken* too.
 
 ## Good to know
 

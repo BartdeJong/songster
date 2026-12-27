@@ -10,9 +10,9 @@ export class UserError extends Error {
 
 export const COLORS = ['#ff8a3d', '#6fd3b5', '#ffd35c', '#8fb8ff', '#ff9fb2', '#b9e36b', '#d3a6ff', '#5fd0e6', '#e8b07a', '#f27d6b'];
 export const MODES = ['turns', 'everyone'];
-export const SONG_SETS = ['mix', 'international', 'dutch', 'rock', 'urban', 'summer', 'foute', 'unknown', 'inventions', 'quotes'];
+export const SONG_SETS = ['mix', 'international', 'dutch', 'rock', 'urban', 'summer', 'foute', 'unknown', 'inventions', 'quotes', 'dutchquotes'];
 /** These are played without music: a picture or a text is shown instead. */
-const SILENT_SETS = { inventions: 'invention', quotes: 'quote' };
+const SILENT_SETS = { inventions: 'invention', quotes: 'quote', dutchquotes: 'quote' };
 /** The mix has every song, except those that are only listed as unknown. Inventions and quotes are never mixed in. */
 const inSet = (song, set) => (set === 'mix' ? !song.kind && song.groups.some((group) => group !== 'unknown') : song.groups.includes(set));
 const MAX_PLAYERS = 10;

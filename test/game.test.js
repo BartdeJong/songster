@@ -41,9 +41,10 @@ test('inventions and quotes show what to place, but never the answer', () => {
   const cards = [
     ...parseInventions(Array.from({ length: 5 }, (_, i) => `${1800 + i} | Inventor ${i} | Thing ${i} | https://example.org/${i}.jpg`).join('\n')),
     ...parseQuotes(Array.from({ length: 5 }, (_, i) => `${1900 + i} | Speaker ${i} | Words ${i}`).join('\n')),
+    ...parseQuotes(`[dutch]\n${Array.from({ length: 5 }, (_, i) => `${1950 + i} | Spreker ${i} | Woorden ${i}`).join('\n')}`),
   ];
   assert.throws(() => parseQuotes('Speaker | 1900 | Words'), /quotes.txt line 1/);
-  for (const [songSet, kind] of [['inventions', 'invention'], ['quotes', 'quote']]) {
+  for (const [songSet, kind] of [['inventions', 'invention'], ['quotes', 'quote'], ['dutchquotes', 'quote']]) {
     const game = new Game({ songs: cards });
     const player = game.addPlayer('A');
     game.configure({ songSet });
@@ -60,6 +61,13 @@ test('inventions and quotes show what to place, but never the answer', () => {
     assert.equal(game.publicSong().artist, current.artist);
   }
   assert.equal(new Game({ songs: cards }).available().length, 0); // never in the mix
+});
+
+test('Dutch quotes have their own category and are also in all quotes', () => {
+  const cards = parseQuotes('1969 | Neil | One small step\n[dutch]\n2001 | Máxima | Een beetje dom');
+  const titles = (songSet) => new Game({ songs: cards, saved: { songSet } }).available().map((s) => s.title);
+  assert.deepEqual(titles('quotes'), ['One small step', 'Een beetje dom']);
+  assert.deepEqual(titles('dutchquotes'), ['Een beetje dom']);
 });
 
 test('inventions can be from before the year 1000', () => {
