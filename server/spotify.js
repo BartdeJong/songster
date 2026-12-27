@@ -71,7 +71,7 @@ export class Spotify {
 
   // ---- login (Authorization Code with PKCE, so no client secret is needed) ----
 
-  /** The verifier is stored, because in the web version the page itself goes away during the login. */
+  /** The verifier is stored, because the page itself goes away during the login. */
   async loginUrl() {
     if (!this.auth.clientId) throw new UserError('Enter your Spotify Client ID first.');
     const verifier = randomToken(48);
@@ -211,7 +211,7 @@ export class Spotify {
   }
 }
 
-/** Silent stand-in for `npm run demo` and the tests. */
+/** Silent stand-in for the version without music and the tests. */
 export class SilentMusic {
   device = { id: 'demo', name: 'Demo (no sound)', type: 'Computer' };
   log = [];

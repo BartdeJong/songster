@@ -18,8 +18,8 @@ export function explain(error) {
 }
 
 /**
- * One running game with its screens, phones and music. Knows nothing about how they are connected:
- * the PC version uses HTTP (app.js), the web version runs this on the iPad and uses WebRTC (web/).
+ * One running game with its screens, phones and music. It runs in the page of the host.
+ * Knows nothing about how the phones are connected, see web/room.js.
  */
 export function createSession({ songs, store, music, pingMs = 8000, awayMs = 25_000 }) {
   const game = new Game({ songs, saved: store.read('game', undefined) });
@@ -253,7 +253,7 @@ export function createSession({ songs, store, music, pingMs = 8000, awayMs = 25_
   // ---- requests ----
 
   function requireHost(key) {
-    if (!same(key, config.hostKey)) throw new UserError('This screen is not linked. Scan the iPad code on the setup page.', 401);
+    if (!same(key, config.hostKey)) throw new UserError('Only the host can do that.', 401);
   }
 
   function requirePlayer(token) {

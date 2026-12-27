@@ -1,4 +1,4 @@
-// Uses Web Crypto, so the same code runs in Node and in the browser.
+// Uses Web Crypto, so the same code runs in the browser and in the tests.
 
 const bytes = (count) => crypto.getRandomValues(new Uint8Array(count));
 

@@ -1,7 +1,7 @@
 # One quote per line:  year | who said it, or the film | quote
 # The year is the year it was first said, written or shown.
 # Dutch quotes go under [dutch], at the end. They have their own category and are also in the category with all quotes.
-# Lines starting with # are ignored. Restart the server after editing.
+# Lines starting with # are ignored. Build the website again after editing.
 
 1637 | René Descartes | Ik denk, dus ik ben
 1775 | Patrick Henry | Give me liberty, or give me death!

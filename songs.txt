@@ -2,7 +2,7 @@
 # Several artists on one song: year | first artist; second artist | title
 # The year is the year the song first came out, not a remaster or compilation.
 # A song can be listed in several categories, with the same year each time. New songs also go in [international] or [dutch].
-# Lines starting with # are ignored. Restart the server after editing.
+# Lines starting with # are ignored. Build the website again after editing.
 
 [international]
 1954 | Bill Haley & His Comets | Rock Around the Clock

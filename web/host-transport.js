@@ -10,7 +10,7 @@ import { SilentMusic } from '../server/spotify.js';
 import { serve } from './room.js';
 import { BrowserStore, connectSpotify, deviceStore } from './storage.js';
 
-// Replaces public/transport.js on the screen that runs the game: the game itself lives in this page.
+// How the screen that runs the game talks to it: the game itself lives in this page.
 
 const demo = new URLSearchParams(location.search).has('demo');
 const store = demo ? new BrowserStore(sessionStorage, 'songster.demo.') : deviceStore();
@@ -80,7 +80,7 @@ async function keepAwake() {
 keepAwake();
 document.addEventListener('click', keepAwake, { once: true }); // some browsers want a tap first
 
-// ---- the same functions as public/transport.js ----
+// ---- for public/host.js ----
 
 export async function request(path, { body } = {}) {
   const url = new URL(path, location.origin);

@@ -2,7 +2,7 @@ import { Peer } from 'peerjs';
 import { HttpError, keepLive } from '../public/common.js';
 import { randomToken } from '../server/random.js';
 
-// Replaces public/transport.js on the phones: they talk directly to the host's screen over WebRTC.
+// How the phones talk to the game: directly to the host's screen over WebRTC.
 
 const room = () => location.hash.match(/^#([a-z0-9]+)/)?.[1];
 let link = null;
@@ -71,7 +71,7 @@ function dial() {
   return self;
 }
 
-// ---- the same functions as public/transport.js ----
+// ---- for public/player.js ----
 
 export async function request(path, { body, headers, timeout = 15_000 } = {}) {
   link ??= dial();

@@ -38,7 +38,7 @@ export function dialog(title, ...content) {
 
 /**
  * Keeps one live connection to the game. It recovers by itself from a locked
- * screen, lost Wi-Fi and a restarted game. How to connect is up to open(), see transport.js.
+ * screen, lost Wi-Fi and a restarted game. How to connect is up to open(), see web/.
  */
 export function keepLive({ check, open, onState, onStatus, onRejected, onAlive }) {
   let source;
@@ -146,7 +146,7 @@ export const answerCard = (song, extra = '') => [picture(song.picture), songCard
 export const promptCard = (prompt) => prompt && h('div', { class: 'prompt' }, picture(prompt.picture),
   h('b', {}, prompt.quote ? `“${prompt.title}”` : prompt.title));
 
-/** How to make a Spotify app, for the setup page of both versions. */
+/** How to make a Spotify app, for the setup page. */
 export const spotifyAppSteps = (redirectUri) => h('ol', {},
   h('li', {}, 'Open the ', h('a', { href: 'https://developer.spotify.com/dashboard', target: '_blank', rel: 'noreferrer' }, 'Spotify Developer Dashboard'),
     ' and log in with your Spotify Premium account.'),

@@ -2,7 +2,7 @@
 # Years before 1000 are written with AD or BC: 105 AD or 3500 BC.
 # The year is when it was invented, shown or first sold. For early inventions, sources can differ by a few years, and before about 1500 many years are estimates.
 # Pictures come from Wikimedia Commons and load from the internet while playing. Without internet only the name is shown.
-# Lines starting with # are ignored. Restart the server after editing.
+# Lines starting with # are ignored. Build the website again after editing.
 
 40000 BC | Ice Age Europe | Flute | https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Flauta_paleol%C3%ADtica.jpg/500px-Flauta_paleol%C3%ADtica.jpg
 18000 BC | Xianrendong Cave, China | Pottery | https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Traditional_pottery_in_Nigeria_%28Ikpu_ite%29_19.jpg/500px-Traditional_pottery_in_Nigeria_%28Ikpu_ite%29_19.jpg

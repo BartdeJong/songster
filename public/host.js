@@ -1,7 +1,7 @@
 import { followWinner } from './celebrate.js';
 import { answerCard, dialog, dot, h, promptCard, songCard, spotLabel, toast, WORDS } from './common.js';
 import { createPhone, scores } from './phone.js';
-import { live, qr, readHostKey, request, setupLink } from './transport.js';
+import { live, qr, readHostKey, request, setupLink } from '../web/host-transport.js';
 
 const app = document.querySelector('#app');
 const offline = document.querySelector('#offline');
@@ -105,9 +105,7 @@ const joinCode = () => h('div', { class: 'join' }, h('h1', {}, 'Scan to join'), 
 
 function startButton() {
   const needsMusic = state.kind === 'song';
-  if (needsMusic && !state.music.connected) {
-    return setupLink ? h('a', { class: 'button primary big', href: setupLink }, 'Connect Spotify') : h('p', {}, 'Spotify is not connected yet. Open the setup page on the PC.');
-  }
+  if (needsMusic && !state.music.connected) return h('a', { class: 'button primary big', href: setupLink }, 'Connect Spotify');
   if (needsMusic && !state.music.device) return h('button', { class: 'primary big', onclick: chooseDevice }, 'Choose music device');
   if (state.phonesOnly && !state.seat) return h('button', { class: 'primary big', onclick: joinHere }, 'Enter your name');
   return h('button', { class: 'primary big', disabled: !state.players.length, onclick: () => act('start') }, state.players.length ? 'Start the game' : 'Waiting for players');
@@ -389,9 +387,4 @@ live({
   },
   onStatus: (ok) => { offline.hidden = ok; },
   onAlive: () => { if (state?.seat) request('/api/seat/seen', { body: {}, headers: { 'x-key': key } }).catch(() => {}); },
-  onRejected: () => {
-    offline.hidden = true;
-    app.replaceChildren(h('div', { class: 'phone' }, h('h1', {}, 'Link this iPad'),
-      h('p', { class: 'muted' }, 'Open the setup page on the PC and scan the iPad code with the camera. Playing along? '), h('a', { class: 'button', href: './' }, 'Join as a player')));
-  },
 });

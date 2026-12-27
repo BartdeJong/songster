@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fits, Game, SONG_SETS } from '../server/game.js';
-import { loadCards, parseSongs } from '../server/songs.js';
-import { parseInventions, parseQuotes } from '../server/parse-cards.js';
+import { parseCards, parseInventions, parseQuotes } from '../server/parse-cards.js';
+import { parseSongs } from '../server/parse-songs.js';
 
 const songs = Array.from({ length: 40 }, (_, i) => ({ id: `s${i}`, year: 1970 + i, artist: `Artist ${i}`, title: `Song ${i}`, groups: [i % 2 ? 'dutch' : 'international'] }));
 const right = (game, p) => [...Array(p.timeline.length + 1).keys()].find((gap) => fits(p.timeline, gap, game.state.current.year));
@@ -17,7 +18,8 @@ function setup(names, settings = {}) {
 }
 
 test('the real lists are valid and every category is large enough', () => {
-  const list = loadCards(new URL('../', import.meta.url));
+  const read = (name) => readFileSync(new URL(`../${name}.txt`, import.meta.url), 'utf8');
+  const list = parseCards({ songs: read('songs'), inventions: read('inventions'), quotes: read('quotes') });
   assert.ok(list.length > 350);
   for (const set of SONG_SETS.filter((s) => s !== 'mix')) {
     assert.ok(list.filter((s) => s.groups.includes(set)).length >= 70, `${set} has too few songs`);

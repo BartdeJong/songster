@@ -1,6 +1,6 @@
 import { Spotify } from '../server/spotify.js';
 
-/** Same interface as the Store on the PC, but kept by the browser. */
+/** Keeps the game and the Spotify login in the browser. */
 export class BrowserStore {
   constructor(storage, prefix) {
     this.storage = storage;

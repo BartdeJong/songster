@@ -1,7 +1,7 @@
 import { followWinner } from './celebrate.js';
 import { dot, h, toast } from './common.js';
 import { createPhone } from './phone.js';
-import { live, request, takeToken } from './transport.js';
+import { live, request, takeToken } from '../web/player-transport.js';
 
 const app = document.querySelector('#app');
 const offline = document.querySelector('#offline');
@@ -53,7 +53,7 @@ async function showJoin() {
       memory.name = joined.name;
       connect();
     } catch (error) {
-      toast(error.status ? error.message : 'Cannot reach the game. Are you on the same Wi-Fi?');
+      toast(error.status ? error.message : 'Cannot reach the game. Is Songster still open on the screen of the host?');
       if (error.status) loadSeats();
     }
   };
