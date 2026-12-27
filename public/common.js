@@ -144,7 +144,7 @@ export const answerCard = (song, extra = '') => [picture(song.picture), songCard
 
 /** The invention or quote to place, for categories without music. */
 export const promptCard = (prompt) => prompt && h('div', { class: 'prompt' }, picture(prompt.picture),
-  h('b', {}, prompt.artist ? `“${prompt.title}”` : prompt.title), prompt.artist && h('span', {}, prompt.artist));
+  h('b', {}, prompt.quote ? `“${prompt.title}”` : prompt.title));
 
 /** The words that differ between songs, inventions and quotes. */
 export const WORDS = {

@@ -338,12 +338,12 @@ export class Game {
     return { year, artist, title, ...(picture && { picture }) };
   }
 
-  /** What there is to see instead of hear while placing. Never the year, and not who invented it. */
+  /** What there is to see instead of hear while placing. Never the year, and not who invented or said it. */
   prompt() {
     const { phase, current } = this.state;
     if (phase !== 'listening' || !current?.kind) return null;
-    const { kind, title, artist, picture } = current;
-    return kind === 'quote' ? { title, artist } : { title, picture };
+    const { kind, title, picture } = current;
+    return kind === 'quote' ? { title, quote: true } : { title, picture };
   }
 
   summary(isConnected) {

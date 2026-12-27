@@ -53,10 +53,11 @@ test('inventions and quotes show what to place, but never the answer', () => {
     const { current } = game.state;
     assert.equal(view.kind, kind);
     assert.equal(view.song, null);
-    assert.deepEqual(view.prompt, kind === 'quote' ? { title: current.title, artist: current.artist } : { title: current.title, picture: current.picture });
+    assert.deepEqual(view.prompt, kind === 'quote' ? { title: current.title, quote: true } : { title: current.title, picture: current.picture });
     game.reveal();
     assert.equal(game.summary(() => true).prompt, null);
     assert.equal(game.publicSong().year, current.year);
+    assert.equal(game.publicSong().artist, current.artist);
   }
   assert.equal(new Game({ songs: cards }).available().length, 0); // never in the mix
 });
